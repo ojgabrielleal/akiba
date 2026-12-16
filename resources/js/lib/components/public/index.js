@@ -3,6 +3,7 @@ export { default as IconButton } from "./actions/IconButton.svelte"
 
 export { default as Badge } from "./feedback/Badge.svelte"
 export { default as AuthGuard } from "./feedback/AuthGuard.svelte"
+export { default as ChristmasLights } from "./feedback/ChristmasLights.svelte"
 export { default as ChristmasSnowfall } from "./feedback/ChristmasSnowfall.svelte"
 export { default as CookieConsent } from "./feedback/CookieConsent.svelte"
 export { default as FlashToaster } from "./feedback/FlashToaster.svelte"

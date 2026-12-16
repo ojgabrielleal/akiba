@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { page, router, usePoll } from "@inertiajs/svelte";
     import axios from "axios";
-    import { Button, ChristmasSnowfall, CookieConsent, FlashToaster, Modal } from "@/lib/components/public";
+    import { Button, ChristmasLights, ChristmasSnowfall, CookieConsent, FlashToaster, Modal } from "@/lib/components/public";
     import { startAutoplay, syncMediaSessionMetadata } from "@/lib/stores";
     import {
         applyPublicTheme,
@@ -157,6 +157,7 @@
 >
     <header class="public-header-background bg-blue-night">
         <Navbar {oauth} />
+        <ChristmasLights />
     </header>
 
     <main>
