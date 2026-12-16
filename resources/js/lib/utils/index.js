@@ -2,6 +2,7 @@ export * from "./access/permissions.js"
 export {
     commemorativeLogoVariants,
     defaultBrandLogo,
+    isChristmasSeason,
     resolveCommemorativeLogo,
 } from "./brand/logo.js"
 export {

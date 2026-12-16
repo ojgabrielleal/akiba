@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { page, router, usePoll } from "@inertiajs/svelte";
     import axios from "axios";
-    import { Button, CookieConsent, FlashToaster, Modal } from "@/lib/components/public";
+    import { Button, ChristmasSnowfall, CookieConsent, FlashToaster, Modal } from "@/lib/components/public";
     import { startAutoplay, syncMediaSessionMetadata } from "@/lib/stores";
     import {
         applyPublicTheme,
@@ -150,6 +150,7 @@
 </script>
 
 <FlashToaster {flash} />
+<ChristmasSnowfall />
 <div
     data-public-theme-scope={publicThemeEnabled ? "" : null}
     data-public-theme={publicThemeEnabled ? "akiba" : null}

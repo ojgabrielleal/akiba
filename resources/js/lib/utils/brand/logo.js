@@ -14,6 +14,13 @@ export const commemorativeLogoVariants = [
         startTime: "20:00",
         endTime: "23:59",
     },
+    {
+        key: "akiba-christmas",
+        src: "/img/brand/logo-christmas.png",
+        alt: "Rede Akiba - Natal",
+        start: "12-15",
+        end: "12-28",
+    },
 ];
 
 const dateParts = (date) => {
@@ -63,4 +70,8 @@ export function resolveCommemorativeLogo(date = new Date(), variants = commemora
     ));
 
     return logo ?? defaultBrandLogo;
+}
+
+export function isChristmasSeason(date = new Date()) {
+    return resolveCommemorativeLogo(date).key === "akiba-christmas";
 }
