@@ -31,14 +31,16 @@
         </svg>
     {:else}
         <svg
-            class="pointer-events-none absolute inset-x-0 -top-[5px] h-[6px] w-full select-none"
-            viewBox="0 0 800 8"
+            class="pointer-events-none absolute inset-x-0 -top-[4px] h-[11px] w-full select-none"
+            viewBox="0 0 800 14"
             preserveAspectRatio="none"
             aria-hidden="true"
         >
             <path
-                d="M35 8 Q65 2 105 5 Q130 6 155 8 Z M260 8 Q305 1 360 5 Q390 7 420 8 Z M555 8 Q595 2 645 5 Q685 6 720 8 Z"
-                fill="rgba(238, 248, 255, 0.82)"
+                d="M40 5 Q65 1 95 4 Q115 5 135 5 Q122 6 115 9 Q110 12 105 9 Q99 6 82 6 Q72 6 66 10 Q62 12 58 9 Q53 6 40 5 Z
+                   M285 5 Q325 1 365 4 Q390 5 410 5 Q396 6 388 10 Q383 13 377 9 Q370 6 342 6 Q330 6 324 9 Q319 11 314 8 Q307 6 285 5 Z
+                   M575 5 Q610 1 650 4 Q675 5 695 5 Q680 6 672 9 Q667 12 661 9 Q654 6 628 6 Q618 6 612 10 Q608 12 603 9 Q597 6 575 5 Z"
+                fill="rgba(240, 249, 255, 0.86)"
             />
         </svg>
     {/if}

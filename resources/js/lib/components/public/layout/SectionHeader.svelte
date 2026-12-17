@@ -1,4 +1,5 @@
 <script>
+    import ChristmasSnowEdge from "../feedback/ChristmasSnowEdge.svelte";
     import { themeClass } from "@/lib/utils";
 
     let className;
@@ -36,7 +37,9 @@
         {title}
     </h2>
     {#if line}
-        <span class={["public-section-heading-line h-px min-w-4 flex-1", selectedTone.line]} aria-hidden="true"></span>
+        <span class={["public-section-heading-line relative h-px min-w-4 flex-1", selectedTone.line]} aria-hidden="true">
+            <ChristmasSnowEdge variant="line" />
+        </span>
     {/if}
     {#if $$slots.actions}
         <div class="flex shrink-0 items-center gap-2">
