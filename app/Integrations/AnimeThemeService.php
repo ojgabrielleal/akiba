@@ -216,7 +216,7 @@ class AnimeThemeService
         if ($query === '') {
             return [
                 'results' => [],
-                'api_available' => true,
+                'api_available' => $this->isAvailable(),
             ];
         }
 

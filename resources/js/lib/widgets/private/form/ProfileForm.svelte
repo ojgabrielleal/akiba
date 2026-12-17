@@ -139,7 +139,7 @@
             if (!results.length) {
                 topAnimeSearchError = apiAvailable
                     ? "Nenhum anime encontrado para essa busca."
-                    : "A busca externa de animes está temporariamente indisponível e nenhum anime local foi encontrado.";
+                    : "A busca por animes está passando por problemas e já já irá ser arrumada.";
             }
         } catch (error) {
             topAnimeSearchError = error.message;

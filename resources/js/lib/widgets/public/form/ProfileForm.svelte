@@ -584,11 +584,7 @@
                         <p class="mt-2 font-noto-sans text-xs font-semibold text-blue-night/70 [[data-public-theme=akiba]_&]:text-suspense-aurora/70 [[data-public-theme=night]_&]:text-suspense-aurora/70">
                             {topAnimeApiAvailable
                                 ? "Nenhum anime encontrado para essa busca."
-                                : "A busca externa de animes está temporariamente indisponível e nenhum anime local foi encontrado."}
-                        </p>
-                    {:else if topAnimeSearched && !topAnimeApiAvailable && topAnimeResults.length}
-                        <p class="mt-2 font-noto-sans text-xs font-semibold text-orange-amber">
-                            A busca externa está temporariamente indisponível. Exibindo animes encontrados na base local.
+                                : "A busca por animes está passando por problemas e já já irá ser arrumada."}
                         </p>
                     {/if}
 
