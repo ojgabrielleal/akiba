@@ -150,13 +150,13 @@
 </script>
 
 <FlashToaster {flash} />
-<ChristmasLights />
 <ChristmasSnowfall />
 <div
     data-public-theme-scope={publicThemeEnabled ? "" : null}
     data-public-theme={publicThemeEnabled ? "akiba" : null}
 >
-    <header class="public-header-background bg-blue-night">
+    <header class="public-header-background relative bg-blue-night">
+        <ChristmasLights />
         <Navbar {oauth} />
     </header>
 

@@ -48,7 +48,7 @@
 
 {#if active}
     <div
-        class="pointer-events-none fixed inset-x-0 top-0 z-50 h-9 w-full select-none overflow-visible"
+        class="pointer-events-none absolute inset-x-0 top-0 z-40 h-9 w-full select-none overflow-visible"
         aria-hidden="true"
     >
         <svg

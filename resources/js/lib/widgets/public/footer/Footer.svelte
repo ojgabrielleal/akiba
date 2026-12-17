@@ -1,6 +1,6 @@
 <script>
     import { Link } from "@inertiajs/svelte";
-    import { MaskIcon } from "@/lib/components/public";
+    import { ChristmasSnowEdge, MaskIcon } from "@/lib/components/public";
     import { navbar } from "@/lib/constants";
     import { defaultBrandLogo, resolveCommemorativeLogo, themeClass } from "@/lib/utils";
 
@@ -20,7 +20,8 @@
 </script>
 
 <footer class="public-footer pt-10 bg-blue-night pb-24">
-    <div class="container-page border-t border-orange-citric pt-8">
+    <div class="container-page relative border-t border-orange-citric pt-8">
+        <ChristmasSnowEdge variant="line" />
         <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr_0.8fr]">
             <div class="min-w-0">
                 <Link href="/" class="group/logo block w-48 focus-visible:outline-none" aria-label="Página inicial">
