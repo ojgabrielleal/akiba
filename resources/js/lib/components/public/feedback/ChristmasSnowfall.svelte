@@ -5,8 +5,8 @@
     let canvas;
     let active = isChristmasSeason();
 
-    const MAX_DRIFT_HEIGHT = 28;
-    const MAX_SURFACE_DRIFT = 14;
+    const MAX_DRIFT_HEIGHT = 14;
+    const MAX_SURFACE_DRIFT = 8;
     const DRIFT_STEP = 12;
     const SURFACE_SELECTORS = [".cookie-notice", ".push-prompt"];
 
@@ -187,9 +187,9 @@
                 } else {
                     // Subtle initial snow bank so accumulation is visible right away
                     const wave =
-                        Math.sin(i * 0.22) * 2.4 +
-                        Math.cos(i * 0.09) * 1.8;
-                    drift[i] = Math.max(3, 6.5 + wave);
+                        Math.sin(i * 0.22) * 1.4 +
+                        Math.cos(i * 0.09) * 1.1;
+                    drift[i] = Math.max(2, 4.5 + wave);
                 }
             }
         };
@@ -370,7 +370,7 @@
                     const groundY = baseY - (drift[col] || 0);
 
                     if (f.y >= groundY) {
-                        accumulateSnow(f.x, f.radius * 0.45);
+                        accumulateSnow(f.x, f.radius * 0.18);
                         flakes[i] = createFlake(false);
                         continue;
                     }
