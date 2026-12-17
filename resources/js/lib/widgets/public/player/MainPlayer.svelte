@@ -4,7 +4,6 @@
     import {
         AdvertisementSlot,
         AuthGuard,
-        ChristmasSnowEdge,
         CustomModal,
         LoadingSpinner,
     } from "@/lib/components/public";
@@ -187,7 +186,6 @@
 <!-- Phrase Section -->
 {#if canRender}
 <section class="main-player-phrase-background relative isolate w-full mt-12 mb-8" style={`--main-player-phrase-texture: url('${playerData.phrase.texture}'); background-image: var(--main-player-phrase-gradient, var(--gradient-blue-ocean-cerulean));`}>
-    <ChristmasSnowEdge variant="bar" />
     <img src={playerData.phrase.texture} alt="" aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-full object-contain object-right" style="filter: var(--public-title-texture-filter);" />
     <div class="container-player h-[90px] relative z-10">
         <div class="absolute -top-6 left-0 z-10 xl:-left-24">

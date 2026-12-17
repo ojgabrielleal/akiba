@@ -7,12 +7,10 @@
 
     const MAX_DRIFT_HEIGHT = 14;
     const MAX_SURFACE_DRIFT = 8;
-    const MAX_SECTION_DRIFT = 4;
     const DRIFT_STEP = 12;
     const SURFACE_CONFIGS = [
         { selector: ".cookie-notice", maxHeight: MAX_SURFACE_DRIFT, inset: 10, seed: true },
         { selector: ".push-prompt", maxHeight: MAX_SURFACE_DRIFT, inset: 10, seed: true },
-        { selector: ".public-section-heading-line", maxHeight: MAX_SECTION_DRIFT, inset: 2, seed: false },
     ];
 
     onMount(() => {
