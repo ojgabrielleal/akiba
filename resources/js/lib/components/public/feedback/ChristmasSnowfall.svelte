@@ -5,7 +5,7 @@
     let canvas;
     let active = isChristmasSeason();
 
-    const MAX_DRIFT_HEIGHT = 22;
+    const MAX_DRIFT_HEIGHT = 28;
     const DRIFT_STEP = 12;
 
     onMount(() => {
@@ -91,8 +91,16 @@
             const cols = Math.ceil(width / DRIFT_STEP) + 2;
             const prevDrift = drift;
             drift = new Array(cols).fill(0);
-            for (let i = 0; i < Math.min(cols, prevDrift.length); i++) {
-                drift[i] = prevDrift[i];
+            for (let i = 0; i < cols; i++) {
+                if (i < prevDrift.length && prevDrift[i] > 0) {
+                    drift[i] = prevDrift[i];
+                } else {
+                    // Subtle initial snow bank so accumulation is visible right away
+                    const wave =
+                        Math.sin(i * 0.22) * 2.4 +
+                        Math.cos(i * 0.09) * 1.8;
+                    drift[i] = Math.max(3, 6.5 + wave);
+                }
             }
         };
 
@@ -213,10 +221,15 @@
             ctx.closePath();
 
             const grad = ctx.createLinearGradient(0, height - MAX_DRIFT_HEIGHT, 0, height);
-            grad.addColorStop(0, "rgba(255, 255, 255, 0.72)");
-            grad.addColorStop(1, "rgba(225, 242, 255, 0.9)");
+            grad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+            grad.addColorStop(0.45, "rgba(232, 245, 255, 0.92)");
+            grad.addColorStop(1, "rgba(206, 232, 255, 0.96)");
             ctx.fillStyle = grad;
             ctx.fill();
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
             ctx.restore();
         };
 
@@ -239,7 +252,7 @@
                     const groundY = height - (drift[col] || 0);
 
                     if (f.y >= groundY) {
-                        accumulateSnow(f.x, f.radius * 0.16);
+                        accumulateSnow(f.x, f.radius * 0.45);
                         flakes[i] = createFlake(false);
                         continue;
                     }

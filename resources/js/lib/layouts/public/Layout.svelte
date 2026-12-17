@@ -150,6 +150,7 @@
 </script>
 
 <FlashToaster {flash} />
+<ChristmasLights />
 <ChristmasSnowfall />
 <div
     data-public-theme-scope={publicThemeEnabled ? "" : null}
@@ -157,7 +158,6 @@
 >
     <header class="public-header-background bg-blue-night">
         <Navbar {oauth} />
-        <ChristmasLights />
     </header>
 
     <main>
