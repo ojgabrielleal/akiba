@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\External\OAuthAccount;
 
 use App\Http\Controllers\Controller;
+use App\Models\OAuthAccount;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
@@ -17,9 +18,30 @@ class OAuthAccountRedirectController extends Controller
 
         if (is_string($redirect) && str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
             $request->session()->put('oauth_redirect_after_login', $redirect);
+        } else {
+            $request->session()->forget('oauth_redirect_after_login');
         }
 
-        return Socialite::driver($provider)->stateless()->redirect();
+        $isResync = $request->query('intent') === 'resync';
+        $currentAccount = $request->attributes->get('oauth_account');
+
+        if ($isResync && $currentAccount instanceof OAuthAccount && $currentAccount->provider === $provider) {
+            $request->session()->put('oauth_resync_expected_provider_user_id', (string) $currentAccount->provider_user_id);
+            $request->session()->put('oauth_resync_provider', $provider);
+        } else {
+            $request->session()->forget([
+                'oauth_resync_expected_provider_user_id',
+                'oauth_resync_provider',
+            ]);
+        }
+
+        $driver = Socialite::driver($provider)->stateless();
+
+        if ($isResync && $provider === 'google' && method_exists($driver, 'with')) {
+            $driver = $driver->with(['prompt' => 'select_account']);
+        }
+
+        return $driver->redirect();
     }
 
     private function isSupportedProvider(string $provider): bool

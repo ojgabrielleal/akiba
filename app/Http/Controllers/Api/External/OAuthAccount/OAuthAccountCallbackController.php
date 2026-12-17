@@ -16,8 +16,26 @@ class OAuthAccountCallbackController extends Controller
     {
         abort_unless($this->isSupportedProvider($provider), 404);
 
+        $redirect = $request->session()->pull('oauth_redirect_after_login', route('home', absolute: false));
+        $expectedProviderUserId = $request->session()->pull('oauth_resync_expected_provider_user_id');
+        $expectedProvider = $request->session()->pull('oauth_resync_provider');
+        $isResync = is_string($expectedProviderUserId) && $expectedProvider === $provider;
+
         try {
-            $service->storeFromProvider($provider, Socialite::driver($provider)->stateless()->user(), $request);
+            $providerUser = Socialite::driver($provider)->stateless()->user();
+
+            if ($isResync && (string) $providerUser->getId() !== $expectedProviderUserId) {
+                $providerLabel = $provider === 'discord' ? 'Discord' : 'Google';
+
+                return redirect($redirect)->with('flash', [
+                    'id' => uniqid('flash_', true),
+                    'type' => 'error',
+                    'icon' => '❌',
+                    'message' => "A conta selecionada no {$providerLabel} não corresponde à conta conectada.",
+                ]);
+            }
+
+            $service->storeFromProvider($provider, $providerUser, $request);
         } catch (Throwable $exception) {
             Log::warning('OAuth callback failed', [
                 'provider' => $provider,
@@ -25,7 +43,7 @@ class OAuthAccountCallbackController extends Controller
                 'message' => $exception->getMessage(),
             ]);
 
-            return redirect()->route('home')->with('flash', [
+            return redirect($redirect)->with('flash', [
                 'id' => uniqid('flash_', true),
                 'type' => 'error',
                 'icon' => '❌',
@@ -33,7 +51,14 @@ class OAuthAccountCallbackController extends Controller
             ]);
         }
 
-        $redirect = $request->session()->pull('oauth_redirect_after_login', route('home', absolute: false));
+        if ($isResync) {
+            return redirect($redirect)->with('flash', [
+                'id' => uniqid('flash_', true),
+                'type' => 'success',
+                'icon' => '✅',
+                'message' => 'Conta ressincronizada com sucesso.',
+            ]);
+        }
 
         return redirect($redirect);
     }

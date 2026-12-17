@@ -33,8 +33,9 @@
     const avatarSizeClass = "size-18";
 
     const syncProvider = () => {
+        const currentPath = `${window.location.pathname}${window.location.search}`;
         rememberOAuthAction(OAuthAction.OPEN_PROFILE);
-        window.location.assign(`/oauth/${provider}/redirect`);
+        window.location.assign(`/oauth/${provider}/redirect?intent=resync&redirect=${encodeURIComponent(currentPath)}`);
     };
 
     const closeAndResumePendingAction = () => {

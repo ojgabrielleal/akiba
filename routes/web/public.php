@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/oauth/{provider}/redirect', OAuthAccountRedirectController::class)
+    ->middleware('oauth.resolve')
     ->name('oauth.redirect');
 
 Route::get('/oauth/{provider}/callback', OAuthAccountCallbackController::class)
@@ -211,7 +212,7 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
         ->name('event.read.legacy');
 });
 
-Route::middleware(['oauth.resolve', 'inertia', 'auth'])->group(function () {
+Route::middleware(['oauth.resolve', 'inertia'])->group(function () {
     Route::patch('profile', [HomeController::class, 'updateOAuthAccountProfile'])
         ->middleware('oauth')
         ->name('oauth.profile.update');
