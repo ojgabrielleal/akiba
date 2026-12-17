@@ -7,8 +7,13 @@
 
     const MAX_DRIFT_HEIGHT = 14;
     const MAX_SURFACE_DRIFT = 8;
+    const MAX_SECTION_DRIFT = 4;
     const DRIFT_STEP = 12;
-    const SURFACE_SELECTORS = [".cookie-notice", ".push-prompt"];
+    const SURFACE_CONFIGS = [
+        { selector: ".cookie-notice", maxHeight: MAX_SURFACE_DRIFT, inset: 10, seed: true },
+        { selector: ".push-prompt", maxHeight: MAX_SURFACE_DRIFT, inset: 10, seed: true },
+        { selector: ".public-section-heading-line", maxHeight: MAX_SECTION_DRIFT, inset: 2, seed: false },
+    ];
 
     onMount(() => {
         if (!active || !canvas) return;
@@ -28,7 +33,7 @@
         let drift = [];
         let paused = false;
         let baseOffset = 0;
-        const surfaceDrifts = new Map();
+        const surfaceDrifts = new WeakMap();
 
         const measurePlayerBarOffset = () => {
             const bar = document.querySelector(".public-player-bar");
@@ -41,44 +46,40 @@
         const measureSurfaces = () => {
             const surfaces = [];
 
-            SURFACE_SELECTORS.forEach((selector) => {
-                const el = document.querySelector(selector);
-                if (!el) {
-                    surfaceDrifts.delete(selector);
-                    return;
-                }
+            SURFACE_CONFIGS.forEach(({ selector, maxHeight, inset, seed }) => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach((el) => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.width <= 20 || rect.top >= height || rect.bottom <= 0) {
+                        return;
+                    }
 
-                const rect = el.getBoundingClientRect();
-                if (rect.width <= 20 || rect.height <= 0 || rect.top >= height || rect.bottom <= 0) {
-                    surfaceDrifts.delete(selector);
-                    return;
-                }
+                    const left = Math.max(0, rect.left + inset);
+                    const right = Math.min(width, rect.right - inset);
+                    const span = right - left;
+                    if (span <= 16) return;
 
-                const inset = 10;
-                const left = Math.max(0, rect.left + inset);
-                const right = Math.min(width, rect.right - inset);
-                const span = right - left;
-                if (span <= 16) return;
+                    const cols = Math.max(4, Math.ceil(span / DRIFT_STEP) + 1);
+                    let arr = surfaceDrifts.get(el);
+                    if (!arr || arr.length !== cols) {
+                        arr = Array.from({ length: cols }, (_, i) => {
+                            if (!seed) return 0;
+                            const t = i / (cols - 1);
+                            const taper = Math.sin(t * Math.PI);
+                            return Math.max(1.5, (4.0 + Math.sin(i * 0.6) * 0.9) * (0.45 + 0.55 * taper));
+                        });
+                        surfaceDrifts.set(el, arr);
+                    }
 
-                const cols = Math.max(4, Math.ceil(span / DRIFT_STEP) + 1);
-                let arr = surfaceDrifts.get(selector);
-                if (!arr || arr.length !== cols) {
-                    arr = Array.from({ length: cols }, (_, i) => {
-                        const t = i / (cols - 1);
-                        const taper = Math.sin(t * Math.PI);
-                        return Math.max(1.5, (4.5 + Math.sin(i * 0.6) * 1.1) * (0.45 + 0.55 * taper));
+                    surfaces.push({
+                        left,
+                        right,
+                        top: rect.top,
+                        span,
+                        cols,
+                        maxHeight,
+                        drift: arr,
                     });
-                    surfaceDrifts.set(selector, arr);
-                }
-
-                surfaces.push({
-                    selector,
-                    left,
-                    right,
-                    top: rect.top,
-                    span,
-                    cols,
-                    drift: arr,
                 });
             });
 
@@ -86,12 +87,21 @@
         };
 
         const drawSurfaceDrift = (surface) => {
-            const { left, top, span, cols, drift: arr } = surface;
+            const { left, top, span, cols, maxHeight, drift: arr } = surface;
+            let hasSnow = false;
+            for (let i = 0; i < cols; i++) {
+                if (arr[i] > 0.15) {
+                    hasSnow = true;
+                    break;
+                }
+            }
+            if (!hasSnow) return;
+
             const step = span / (cols - 1);
 
             ctx.save();
             ctx.beginPath();
-            ctx.moveTo(left, top + 2);
+            ctx.moveTo(left, top + 1);
             ctx.lineTo(left, top - arr[0] * 0.4);
 
             for (let i = 1; i < cols; i++) {
@@ -105,12 +115,12 @@
             }
 
             ctx.lineTo(left + span, top - arr[cols - 1] * 0.4);
-            ctx.lineTo(left + span, top + 2);
+            ctx.lineTo(left + span, top + 1);
             ctx.closePath();
 
-            const grad = ctx.createLinearGradient(0, top - MAX_SURFACE_DRIFT, 0, top + 2);
+            const grad = ctx.createLinearGradient(0, top - maxHeight, 0, top + 1);
             grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-            grad.addColorStop(1, "rgba(218, 238, 255, 0.96)");
+            grad.addColorStop(1, "rgba(218, 238, 255, 0.95)");
             ctx.fillStyle = grad;
             ctx.fill();
             ctx.restore();
@@ -353,11 +363,11 @@
                             const rel = (f.x - surface.left) / surface.span;
                             const idx = Math.max(0, Math.min(surface.cols - 1, Math.round(rel * (surface.cols - 1))));
                             const surfaceGroundY = surface.top - surface.drift[idx];
-                            if (f.y >= surfaceGroundY && f.y <= surface.top + 8) {
-                                const inc = f.radius * 0.32;
-                                surface.drift[idx] = Math.min(MAX_SURFACE_DRIFT, surface.drift[idx] + inc);
-                                if (idx > 0) surface.drift[idx - 1] = Math.min(MAX_SURFACE_DRIFT, surface.drift[idx - 1] + inc * 0.5);
-                                if (idx < surface.cols - 1) surface.drift[idx + 1] = Math.min(MAX_SURFACE_DRIFT, surface.drift[idx + 1] + inc * 0.5);
+                            if (f.y >= surfaceGroundY && f.y <= surface.top + 6) {
+                                const inc = f.radius * 0.28;
+                                surface.drift[idx] = Math.min(surface.maxHeight, surface.drift[idx] + inc);
+                                if (idx > 0) surface.drift[idx - 1] = Math.min(surface.maxHeight, surface.drift[idx - 1] + inc * 0.5);
+                                if (idx < surface.cols - 1) surface.drift[idx + 1] = Math.min(surface.maxHeight, surface.drift[idx + 1] + inc * 0.5);
                                 flakes[i] = createFlake(false);
                                 landedOnSurface = true;
                                 break;
