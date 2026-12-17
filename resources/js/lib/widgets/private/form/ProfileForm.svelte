@@ -130,7 +130,17 @@
                 throw new Error("Não foi possível buscar animes agora.");
             }
 
-            topAnimeResults = await response.json();
+            const data = await response.json();
+            const results = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : []);
+            const apiAvailable = Array.isArray(data) ? true : (data?.api_available ?? true);
+
+            topAnimeResults = results;
+
+            if (!results.length) {
+                topAnimeSearchError = apiAvailable
+                    ? "Nenhum anime encontrado para essa busca."
+                    : "A busca externa de animes está temporariamente indisponível e nenhum anime local foi encontrado.";
+            }
         } catch (error) {
             topAnimeSearchError = error.message;
         } finally {

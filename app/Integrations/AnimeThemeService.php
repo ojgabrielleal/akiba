@@ -209,44 +209,60 @@ class AnimeThemeService
         return $image['link'] ?? null;
     }
 
-    public function searchAnime(string $query)
+    public function searchAnime(string $query): array
     {
         $query = mb_strtolower(trim($query));
 
-        if ($query === '') return collect();
+        if ($query === '') {
+            return [
+                'results' => [],
+                'api_available' => true,
+            ];
+        }
 
-        $response = Http::timeout(5)->withOptions([
-            'verify' => false,
-        ])->get("{$this->baseUrl}/search", [
-            'q' => $query,
-            'include' => [
-                'animetheme' => 'anime.images',
-            ],
-        ]);
+        $localResults = $this->searchLocalAnimes($query);
+
+        try {
+            $response = Http::timeout(5)->withOptions([
+                'verify' => false,
+            ])->get("{$this->baseUrl}/search", [
+                'q' => $query,
+                'include' => [
+                    'animetheme' => 'anime.images',
+                ],
+            ]);
+        } catch (\Throwable $exception) {
+            Log::warning('AnimeTheme API anime search request failed', [
+                'message' => $exception->getMessage(),
+            ]);
+
+            return [
+                'results' => $localResults->values(),
+                'api_available' => false,
+            ];
+        }
 
         if ($response->failed()) {
-            Log::warning('AnimeTheme API is not service' . $response->status());
-            return null;
+            Log::warning('AnimeTheme API is not service ' . $response->status());
+
+            return [
+                'results' => $localResults->values(),
+                'api_available' => false,
+            ];
         }
 
         $data = $response->json();
 
-        return collect($data['search']['animethemes'] ?? [])
+        $externalResults = collect($data['search']['animethemes'] ?? [])
             ->filter(fn ($item) => isset($item['anime']))
             ->map(fn ($item) => $item['anime'])
             ->unique(fn ($anime) => $anime['id'] ?? $anime['anime_id'] ?? $anime['slug'] ?? $anime['name'])
             ->map(function ($anime) {
-                $image = collect($anime['images'] ?? [])
-                    ->filter(fn ($image) => filled($image['link'] ?? null))
-                    ->sortByDesc(fn ($image) => $image['size'] ?? 0)
-                    ->first()
-                    ?? ($anime['images'][0] ?? null);
-
                 return [
                     'anime_theme_list_id' => (string) ($anime['id'] ?? $anime['anime_id'] ?? ''),
                     'slug' => $anime['slug'] ?? null,
                     'name' => $anime['name'] ?? null,
-                    'image' => $image['link'] ?? null,
+                    'image' => $this->animeImage($anime),
                     'metadata' => [
                         'year' => $anime['year'] ?? null,
                         'season' => $anime['season'] ?? null,
@@ -255,6 +271,37 @@ class AnimeThemeService
                 ];
             })
             ->filter(fn ($anime) => filled($anime['anime_theme_list_id']) && filled($anime['name']))
+            ->values();
+
+        return [
+            'results' => $externalResults
+                ->concat($localResults)
+                ->unique(fn ($anime) => Str::slug($anime['name'] ?? ''))
+                ->values(),
+            'api_available' => true,
+        ];
+    }
+
+    private function searchLocalAnimes(string $query)
+    {
+        $like = "%{$query}%";
+
+        return Anime::query()
+            ->where('name', 'like', $like)
+            ->orderBy('name')
+            ->limit(20)
+            ->get()
+            ->map(fn (Anime $anime) => [
+                'anime_theme_list_id' => null,
+                'slug' => $anime->slug,
+                'name' => $anime->name,
+                'image' => $anime->image,
+                'metadata' => [
+                    'year' => null,
+                    'season' => null,
+                    'media_format' => null,
+                ],
+            ])
             ->values();
     }
 }

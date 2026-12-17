@@ -83,6 +83,8 @@
     let topAnimeQuery = "";
     let topAnimeResults = [];
     let topAnimeSearching = false;
+    let topAnimeSearched = false;
+    let topAnimeApiAvailable = true;
     let topAnimeSearchError = null;
     let editingFavoriteAnime = !profile?.top_anime?.name;
 
@@ -91,6 +93,8 @@
 
         topAnimeSearchError = null;
         topAnimeResults = [];
+        topAnimeSearched = false;
+        topAnimeApiAvailable = true;
 
         if (query.length < 2) {
             topAnimeSearchError = "Digite pelo menos 2 caracteres.";
@@ -106,12 +110,22 @@
                 throw new Error("Não foi possível buscar animes agora.");
             }
 
-            topAnimeResults = await response.json();
+            const data = await response.json();
+            topAnimeResults = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : []);
+            topAnimeApiAvailable = Array.isArray(data) ? true : (data?.api_available ?? true);
+            topAnimeSearched = true;
         } catch (error) {
             topAnimeSearchError = error.message;
         } finally {
             topAnimeSearching = false;
         }
+    };
+
+    const handleTopAnimeKeydown = (event) => {
+        if (event.key !== "Enter") return;
+
+        event.preventDefault();
+        searchTopAnime();
     };
 
     const selectedAnimePayload = (anime, position = null) => ({
@@ -126,6 +140,8 @@
     const clearAnimeSearch = () => {
         topAnimeQuery = "";
         topAnimeResults = [];
+        topAnimeSearched = false;
+        topAnimeApiAvailable = true;
         topAnimeSearchError = null;
     };
 
@@ -548,6 +564,7 @@
                             id="profile-top-anime"
                             type="search"
                             bind:value={topAnimeQuery}
+                            on:keydown={handleTopAnimeKeydown}
                             placeholder="Busque seu anime favorito"
                             class="h-11 rounded-md border border-suspense-aurora/20 bg-suspense-aurora/12 px-3 font-noto-sans text-sm font-bold text-suspense-aurora outline-none placeholder:text-suspense-aurora/55 focus:border-suspense-aurora/45 focus:ring-2 focus:ring-suspense-aurora/25 [[data-public-theme=light]_&]:bg-suspense-aurora [[data-public-theme=light]_&]:text-blue-night [[data-public-theme=light]_&]:placeholder:text-blue-night/55"
                         />
@@ -563,6 +580,16 @@
 
                     {#if topAnimeSearchError}
                         <p class="mt-2 font-noto-sans text-xs font-bold text-red-crimson">{topAnimeSearchError}</p>
+                    {:else if topAnimeSearched && !topAnimeResults.length}
+                        <p class="mt-2 font-noto-sans text-xs font-semibold text-blue-night/70 [[data-public-theme=akiba]_&]:text-suspense-aurora/70 [[data-public-theme=night]_&]:text-suspense-aurora/70">
+                            {topAnimeApiAvailable
+                                ? "Nenhum anime encontrado para essa busca."
+                                : "A busca externa de animes está temporariamente indisponível e nenhum anime local foi encontrado."}
+                        </p>
+                    {:else if topAnimeSearched && !topAnimeApiAvailable && topAnimeResults.length}
+                        <p class="mt-2 font-noto-sans text-xs font-semibold text-orange-amber">
+                            A busca externa está temporariamente indisponível. Exibindo animes encontrados na base local.
+                        </p>
                     {/if}
 
                     {#if topAnimeResults.length}
