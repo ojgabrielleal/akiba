@@ -254,19 +254,35 @@ class SocialPublicationScheduleService
 
     private function discardTemporaryArtworkCover(Post $post): void
     {
-        $artworkCover = $post->social['artwork_cover'] ?? null;
+        $social = $post->social;
 
-        if (blank($artworkCover)) {
+        if (! is_array($social)) {
             return;
         }
 
-        $social = $post->social;
-        unset($social['artwork_cover']);
+        $removedPaths = [];
+
+        foreach (['artwork_cover', 'artwork_cover_feed', 'artwork_cover_story'] as $key) {
+            $artworkCover = $social[$key] ?? null;
+
+            if (blank($artworkCover)) {
+                continue;
+            }
+
+            unset($social[$key]);
+            $removedPaths[] = $artworkCover;
+        }
+
+        if ($removedPaths === []) {
+            return;
+        }
 
         $post->forceFill(['social' => $social])->saveQuietly();
 
-        if (Str::startsWith($artworkCover, '/storage/')) {
-            Storage::disk('public')->delete(Str::after($artworkCover, '/storage/'));
+        foreach ($removedPaths as $artworkCover) {
+            if (is_string($artworkCover) && Str::startsWith($artworkCover, '/storage/')) {
+                Storage::disk('public')->delete(Str::after($artworkCover, '/storage/'));
+            }
         }
     }
 }

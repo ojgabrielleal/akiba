@@ -329,7 +329,7 @@ class PostService
             'social' => array_key_exists('social', $data)
                 ? $this->normalizeSocial(
                     $data['social'],
-                    $post->social['artwork_cover'] ?? null,
+                    $post->social,
                 )
                 : $post->social,
         ]);
@@ -483,30 +483,40 @@ class PostService
         return $metadata;
     }
 
-    private function normalizeSocial(mixed $social, ?string $existingArtworkCover = null): ?array
+    private function normalizeSocial(mixed $social, mixed $existingSocial = null): ?array
     {
         if (! is_array($social)) {
             return null;
         }
 
+        $existingSocial = is_array($existingSocial)
+            ? $existingSocial
+            : (is_string($existingSocial) ? ['artwork_cover' => $existingSocial] : []);
+
         $social['hashtags'] = collect($social['hashtags'] ?? [])
             ->map(fn (string $hashtag): string => ltrim($hashtag, '#'))
             ->values()
             ->all();
-        $artworkCover = $social['artwork_cover'] ?? null;
-        if ($artworkCover instanceof UploadedFile) {
-            $social['artwork_cover'] = $this->image->store(
-                'temporary/social-artworks',
-                $artworkCover,
-                $existingArtworkCover,
-            );
-        } elseif (is_string($artworkCover) && filled($artworkCover)) {
-            $social['artwork_cover'] = $artworkCover;
-        } elseif (filled($existingArtworkCover)) {
-            $social['artwork_cover'] = $existingArtworkCover;
-        } else {
-            unset($social['artwork_cover']);
+
+        foreach (['artwork_cover', 'artwork_cover_feed', 'artwork_cover_story'] as $key) {
+            $incoming = $social[$key] ?? null;
+            $existing = is_string($existingSocial[$key] ?? null) ? $existingSocial[$key] : null;
+
+            if ($incoming instanceof UploadedFile) {
+                $social[$key] = $this->image->store(
+                    'temporary/social-artworks',
+                    $incoming,
+                    $existing,
+                );
+            } elseif (is_string($incoming) && filled($incoming)) {
+                $social[$key] = $incoming;
+            } elseif (filled($existing)) {
+                $social[$key] = $existing;
+            } else {
+                unset($social[$key]);
+            }
         }
+
         $social['channels'] = [
             'instagram' => true,
             'facebook' => true,

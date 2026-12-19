@@ -85,7 +85,12 @@ class SocialArtworkProcess
         if (str_contains($template, '-live-')) {
             $this->drawLiveArtwork($image, $data, $template, $width, $height);
         } else {
-            $cover = $this->readImage($data['cover'] ?? null, public_path('img/placeholders/placeholder.webp'))
+            $coverSource = match ($template) {
+                'instagram-feed', 'facebook-feed' => $data['covers']['feed'] ?? $data['cover'] ?? null,
+                'instagram-story' => $data['covers']['story'] ?? $data['cover'] ?? null,
+                default => $data['cover'] ?? null,
+            };
+            $cover = $this->readImage($coverSource, public_path('img/placeholders/placeholder.webp'))
                 ->cover($width, $height, 'center');
             $image->place($cover);
             $this->drawOverlay($image, $width, $height, $template, $data);

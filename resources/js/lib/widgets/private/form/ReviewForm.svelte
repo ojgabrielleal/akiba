@@ -120,6 +120,7 @@
     <SocialPostModal
         bind:this={socialModal}
         value={$form.social}
+        cover={$form.cover}
         {errors}
         processing={$submissionPending || $form.processing}
         on:confirm={(event) => socialSubmission.confirm(event, socialModal)}

@@ -9,8 +9,10 @@
         TextInput,
     } from "@/lib/components/private";
     import { errorFor } from "./postFormErrors.js";
+    import SocialCoverCropper from "./SocialCoverCropper.svelte";
 
     export let value = null;
+    export let cover = null;
     export let errors = {};
     export let processing = false;
 
@@ -19,16 +21,21 @@
         text: "",
         hashtags: [],
         artwork_cover: null,
+        artwork_cover_feed: null,
+        artwork_cover_story: null,
         channels: { instagram: true, facebook: true },
     });
 
     let modalRef;
+    let cropperRef;
     let status = "revision";
     let modalTitle = "Finalizar envio para avaliação";
     let actionLabel = "Enviar para avaliação";
     let social = emptySocial();
     let hashtagsText = "";
     let confirmationAttempted = false;
+    let exportingCrops = false;
+    let imageMode = "crop";
 
     $: serverTextError = errorFor(errors, ["social.text", "social[text]", "social"]);
     $: serverHashtagsError = errorFor(errors, [
@@ -37,6 +44,10 @@
         ...Object.keys(errors).filter((key) => key.startsWith("social.hashtags.")),
     ]);
     $: serverArtworkCoverError = errorFor(errors, [
+        "social.artwork_cover_feed",
+        "social[artwork_cover_feed]",
+        "social.artwork_cover_story",
+        "social[artwork_cover_story]",
         "social.artwork_cover",
         "social[artwork_cover]",
     ]);
@@ -89,6 +100,7 @@
         };
         hashtagsText = (social.hashtags ?? []).map((hashtag) => `#${hashtag}`).join(" ");
         confirmationAttempted = false;
+        imageMode = social.artwork_cover ? "replace" : "crop";
         modalRef.open();
 
         await tick();
@@ -99,22 +111,33 @@
         modalRef.close();
     }
 
-    function confirm() {
+    async function confirm() {
         confirmationAttempted = true;
-        if (!canConfirm) return;
+        if (!canConfirm || exportingCrops) return;
 
-        dispatch("confirm", {
-            status,
-            social: {
-                text: social.text?.trim() ?? "",
-                hashtags: parseHashtags(hashtagsText),
-                artwork_cover: social.artwork_cover ?? null,
-                channels: {
-                    instagram: Boolean(social.channels.instagram),
-                    facebook: Boolean(social.channels.facebook),
+        exportingCrops = true;
+        try {
+            const cropped = imageMode === "crop"
+                ? await cropperRef?.exportCrops()
+                : { feed: null, story: null };
+
+            dispatch("confirm", {
+                status,
+                social: {
+                    text: social.text?.trim() ?? "",
+                    hashtags: parseHashtags(hashtagsText),
+                    artwork_cover: imageMode === "replace" ? (social.artwork_cover ?? null) : null,
+                    artwork_cover_feed: imageMode === "crop" ? (cropped?.feed ?? social.artwork_cover_feed ?? null) : null,
+                    artwork_cover_story: imageMode === "crop" ? (cropped?.story ?? social.artwork_cover_story ?? null) : null,
+                    channels: {
+                        instagram: Boolean(social.channels.instagram),
+                        facebook: Boolean(social.channels.facebook),
+                    },
                 },
-            },
-        });
+            });
+        } finally {
+            exportingCrops = false;
+        }
     }
 </script>
 
@@ -171,26 +194,60 @@
 
         <FormField
             for="social-artwork-cover"
-            label="Substituir imagem do banner"
+            label="Imagem do banner (Feed e Stories)"
             error={serverArtworkCoverError}
             spacing="compact"
         >
-            <input
-                id="social-artwork-cover"
-                name="social-artwork-cover"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                class="w-full min-w-0 cursor-pointer rounded-lg border border-blue-marinho/20 bg-white px-3 py-2 font-noto-sans text-sm text-gray-700 outline-none file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-orange-citric file:px-4 file:py-2 file:font-bold file:text-blue-night hover:file:brightness-105 focus:border-blue-marinho/40 focus:ring-2 focus:ring-blue-marinho/10"
-                class:border-red-crimson={serverArtworkCoverError}
-                aria-invalid={serverArtworkCoverError ? "true" : undefined}
-                aria-describedby={serverArtworkCoverError ? "social-artwork-cover-error" : "social-artwork-cover-help"}
-                on:change={(event) => (social.artwork_cover = event.currentTarget.files?.[0] ?? null)}
-            />
-            {#if !serverArtworkCoverError}
-                <div id="social-artwork-cover-help" class="mt-1 font-noto-sans text-sm text-gray-400">
-                    <span class="block">Opcional. Caso não queira usar a imagem de capa.</span>
-                    <span class="block">Tamanho mínimo: 1200×400.</span>
-                </div>
+            <div class="mb-3 inline-flex rounded-lg bg-blue-marinho/5 p-1">
+                <button
+                    type="button"
+                    class="cursor-pointer rounded-md px-3 py-1.5 font-noto-sans text-xs font-bold transition-colors {imageMode === 'crop'
+                        ? 'bg-orange-citric text-blue-night shadow-xs'
+                        : 'text-blue-marinho/70 hover:text-blue-marinho'}"
+                    on:click={() => (imageMode = "crop")}
+                >
+                    Recortar capa
+                </button>
+                <button
+                    type="button"
+                    class="cursor-pointer rounded-md px-3 py-1.5 font-noto-sans text-xs font-bold transition-colors {imageMode === 'replace'
+                        ? 'bg-orange-citric text-blue-night shadow-xs'
+                        : 'text-blue-marinho/70 hover:text-blue-marinho'}"
+                    on:click={() => (imageMode = "replace")}
+                >
+                    Substituir imagem
+                </button>
+            </div>
+
+            {#if imageMode === "crop"}
+                <SocialCoverCropper
+                    bind:this={cropperRef}
+                    {cover}
+                    error={serverArtworkCoverError}
+                />
+                {#if !serverArtworkCoverError}
+                    <div id="social-artwork-cover-help" class="mt-1 font-noto-sans text-sm text-gray-400">
+                        Arraste a foto de capa e ajuste o zoom para escolher qual parte aparece no Feed (4:5) e nos Stories (9:16).
+                    </div>
+                {/if}
+            {:else}
+                <input
+                    id="social-artwork-cover"
+                    name="social-artwork-cover"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="w-full min-w-0 cursor-pointer rounded-lg border border-blue-marinho/20 bg-white px-3 py-2 font-noto-sans text-sm text-gray-700 outline-none file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-orange-citric file:px-4 file:py-2 file:font-bold file:text-blue-night hover:file:brightness-105 focus:border-blue-marinho/40 focus:ring-2 focus:ring-blue-marinho/10"
+                    class:border-red-crimson={serverArtworkCoverError}
+                    aria-invalid={serverArtworkCoverError ? "true" : undefined}
+                    aria-describedby={serverArtworkCoverError ? "social-artwork-cover-error" : "social-artwork-cover-help"}
+                    on:change={(event) => (social.artwork_cover = event.currentTarget.files?.[0] ?? null)}
+                />
+                {#if !serverArtworkCoverError}
+                    <div id="social-artwork-cover-help" class="mt-1 font-noto-sans text-sm text-gray-400">
+                        <span class="block">Opcional. Caso não queira usar a imagem de capa.</span>
+                        <span class="block">Tamanho mínimo: 1200×400.</span>
+                    </div>
+                {/if}
             {/if}
         </FormField>
 
@@ -199,8 +256,8 @@
                 type="button"
                 variant={actionVariant}
                 size="compact"
-                loading={processing}
-                disabled={processing}
+                loading={processing || exportingCrops}
+                disabled={processing || exportingCrops}
                 on:click={confirm}
             >
                 {actionLabel}
