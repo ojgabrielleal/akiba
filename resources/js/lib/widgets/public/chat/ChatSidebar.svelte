@@ -154,6 +154,8 @@
             localStorage.setItem(OPEN_KEY, value ? "1" : "0");
         } catch {}
 
+        window.dispatchEvent(new CustomEvent("akiba:chat:state", { detail: { open: value } }));
+
         if (value) {
             fetchMessages(messages.length === 0);
             startPolling();
@@ -284,6 +286,7 @@
             welcomeDismissed = localStorage.getItem(WELCOME_KEY) === "1";
             if (localStorage.getItem(OPEN_KEY) === "1") {
                 open = true;
+                window.dispatchEvent(new CustomEvent("akiba:chat:state", { detail: { open: true } }));
                 fetchMessages(true);
                 startPolling();
             }
@@ -328,8 +331,8 @@
         transition:fly={{ x: 340, duration: 220 }}
         aria-label="Chat da Akiba"
         class={[
-            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:w-[400px]",
-            playerBarVisible ? "bottom-[5.25rem]" : "bottom-0",
+            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:static lg:z-auto lg:h-full lg:w-[400px] lg:shrink-0 lg:shadow-none",
+            playerBarVisible ? "bottom-[5.25rem] lg:pb-[5.25rem]" : "bottom-0",
         ]}
     >
         <!-- Header com abas estilo Blast -->
