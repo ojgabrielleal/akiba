@@ -492,9 +492,9 @@
                         on:click={prepareLoginNavigation}
                     >
                         <img
-                            src="/img/placeholders/avatar.webp"
+                            src="/img/placeholders/avatar-guest.png"
                             alt="Entrar"
-                            class="h-full w-full object-cover object-top scale-125"
+                            class="h-full w-full object-cover object-top"
                         />
                     </Link>
                     <span slot="content">Entrar</span>
