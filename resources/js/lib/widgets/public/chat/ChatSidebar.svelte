@@ -198,6 +198,9 @@
                 "Não foi possível enviar sua mensagem.";
         } finally {
             sending = false;
+            await tick();
+            autoResizeInput();
+            inputEl?.focus();
         }
     };
 
@@ -260,6 +263,12 @@
         } catch {
             errorMessage = "Não foi possível limpar o chat.";
         }
+    };
+
+    const autoResizeInput = () => {
+        if (!inputEl) return;
+        inputEl.style.height = "auto";
+        inputEl.style.height = `${Math.min(inputEl.scrollHeight, 112)}px`;
     };
 
     const handleKeydown = (event) => {
@@ -588,16 +597,17 @@
                     </div>
                 {/if}
                 <form on:submit|preventDefault={submitMessage} class="flex items-center gap-2.5">
-                    <input
+                    <textarea
                         bind:this={inputEl}
-                        type="text"
                         bind:value={draft}
+                        rows="1"
+                        on:input={autoResizeInput}
                         on:keydown={handleKeydown}
                         maxlength="500"
                         placeholder="Digite sua mensagem..."
                         disabled={sending}
-                        class="min-w-0 flex-1 rounded-full border border-white/15 bg-blue-night px-4 py-2.5 text-sm text-suspense-aurora placeholder:text-suspense-aurora/45 focus:border-orange-citric focus:outline-none"
-                    />
+                        class="max-h-28 min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-white/15 bg-blue-night px-4 py-2.5 text-sm leading-snug text-suspense-aurora placeholder:text-suspense-aurora/45 focus:border-orange-citric focus:outline-none"
+                    ></textarea>
                     <button
                         type="submit"
                         disabled={sending || !draft.trim()}
