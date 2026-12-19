@@ -12,6 +12,7 @@
     const POLL_INTERVAL_MS = 4000;
 
     let open = false;
+    let playerBarVisible = false;
     let activeTab = "chat";
     let welcomeDismissed = false;
     let messages = [];
@@ -301,13 +302,19 @@
             setOpen(!open);
         };
 
+        const handlePlayerBarVisibility = (event) => {
+            playerBarVisible = Boolean(event.detail?.visible);
+        };
+
         document.addEventListener("visibilitychange", handleVisibility);
         window.addEventListener("akiba:chat:toggle", handleToggleEvent);
+        window.addEventListener("akiba:player-bar-visibility", handlePlayerBarVisibility);
 
         return () => {
             stopPolling();
             document.removeEventListener("visibilitychange", handleVisibility);
             window.removeEventListener("akiba:chat:toggle", handleToggleEvent);
+            window.removeEventListener("akiba:player-bar-visibility", handlePlayerBarVisibility);
         };
     });
 
@@ -320,7 +327,10 @@
     <aside
         transition:fly={{ x: 340, duration: 220 }}
         aria-label="Chat da Akiba"
-        class="fixed inset-y-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] sm:w-80 lg:w-[340px]"
+        class={[
+            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-80 lg:w-[340px]",
+            playerBarVisible ? "bottom-[5.25rem]" : "bottom-0",
+        ]}
     >
         <!-- Header com abas estilo Blast -->
         <header class="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-blue-marinho/95 px-2.5">
