@@ -328,7 +328,7 @@
         transition:fly={{ x: 340, duration: 220 }}
         aria-label="Chat da Akiba"
         class={[
-            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-80 lg:w-[340px]",
+            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:w-[400px]",
             playerBarVisible ? "bottom-[5.25rem]" : "bottom-0",
         ]}
     >
@@ -441,7 +441,7 @@
                                 <span class="text-suspense-aurora/95">{parseQuote(item.message).body}</span>
                             </div>
 
-                            <div class="flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                            <div class="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 shrink-0 items-center gap-0.5 rounded-lg bg-blue-night/95 px-1 py-0.5 opacity-0 shadow-md transition group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
                                 {#if authenticated && item.author?.name}
                                     <button
                                         type="button"
