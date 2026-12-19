@@ -26,7 +26,6 @@
     let badgeModalRef;
     let activeBadgeIndex = 0;
     let acknowledgingBadge = false;
-    let chatOpen = false;
     let keyBuffer = [];
 
     const easterEggSequences = {
@@ -134,13 +133,8 @@
             }
         };
 
-        const handleChatState = (event) => {
-            chatOpen = Boolean(event.detail?.open);
-        };
-
         document.addEventListener("visibilitychange", handleVisibilityChange);
         document.addEventListener("keydown", handleEasterEggKeydown);
-        window.addEventListener("akiba:chat:state", handleChatState);
 
         if (window.location.pathname === "/404" || document.title.includes("404")) {
             unlockEasterEgg("page_404");
@@ -151,7 +145,6 @@
             stopRefreshWatcher?.();
             document.removeEventListener("visibilitychange", handleVisibilityChange);
             document.removeEventListener("keydown", handleEasterEggKeydown);
-            window.removeEventListener("akiba:chat:state", handleChatState);
         };
     });
 </script>
@@ -161,22 +154,19 @@
 <div
     data-public-theme-scope={publicThemeEnabled ? "" : null}
     data-public-theme={publicThemeEnabled ? "akiba" : null}
-    class={chatOpen ? "lg:flex lg:h-screen lg:overflow-hidden" : ""}
 >
-    <div class={chatOpen ? "min-w-0 flex-1 lg:h-full lg:overflow-y-auto" : ""}>
-        <header class="public-header-background relative bg-blue-night">
-            <ChristmasLights />
-            <Navbar {oauth} />
-        </header>
+    <header class="public-header-background relative bg-blue-night">
+        <ChristmasLights />
+        <Navbar {oauth} />
+    </header>
 
-        <main>
-            <slot />
-        </main>
+    <main>
+        <slot />
+    </main>
 
-        <Footer />
-    </div>
-    <ChatSidebar {oauth} />
+    <Footer />
     <PlayerBar {onair} {stream} {pageUrl} {oauth} />
+    <ChatSidebar {oauth} />
 </div>
 {#if canOpenProfile}
     <Modal

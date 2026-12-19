@@ -331,8 +331,8 @@
         transition:fly={{ x: 340, duration: 220 }}
         aria-label="Chat da Akiba"
         class={[
-            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:static lg:z-auto lg:h-full lg:w-[400px] lg:shrink-0 lg:shadow-none",
-            playerBarVisible ? "bottom-[5.25rem] lg:pb-[5.25rem]" : "bottom-0",
+            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:w-[400px]",
+            playerBarVisible ? "bottom-[5.25rem]" : "bottom-0",
         ]}
     >
         <!-- Header com abas estilo Blast -->
@@ -393,7 +393,7 @@
 
         {#if activeTab === "chat"}
             <!-- Lista compacta de mensagens estilo Blast -->
-            <div bind:this={listEl} class="flex-1 overflow-y-auto py-2 text-[13px] leading-snug">
+            <div bind:this={listEl} class="chat-scroll flex-1 overflow-y-auto py-2 text-[13px] leading-snug">
                 {#if loading}
                     <p class="px-4 py-8 text-center text-xs font-semibold text-suspense-aurora/55">
                         Carregando mensagens...
@@ -515,7 +515,7 @@
             {/if}
         {:else}
             <!-- Aba USUÁRIOS -->
-            <div class="flex-1 overflow-y-auto p-3">
+            <div class="chat-scroll flex-1 overflow-y-auto p-3">
                 {#if activeUsers.length === 0}
                     <p class="py-8 text-center text-xs font-semibold text-suspense-aurora/55">
                         Nenhum usuário recente ainda.
@@ -653,3 +653,27 @@
         </footer>
     </aside>
 {/if}
+
+<style>
+    .chat-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .chat-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .chat-scroll::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(255, 255, 255, 0.28);
+    }
+</style>
