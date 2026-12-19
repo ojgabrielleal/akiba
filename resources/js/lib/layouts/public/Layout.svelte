@@ -11,7 +11,7 @@
         OAuthAction,
         startPublicSiteRefreshWatcher,
     } from "@/lib/utils";
-    import { Footer, Navbar, PlayerBar, ProfileForm } from "@/lib/widgets/public";
+    import { ChatSidebar, Footer, Navbar, PlayerBar, ProfileForm } from "@/lib/widgets/public";
 
     export let flash = null;
     export let oauth = {};
@@ -166,6 +166,7 @@
 
     <Footer />
     <PlayerBar {onair} {stream} {pageUrl} {oauth} />
+    <ChatSidebar {oauth} />
 </div>
 {#if canOpenProfile}
     <Modal

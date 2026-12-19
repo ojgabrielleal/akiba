@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\External\OAuthAccount\OAuthAccountLogoutController;
 use App\Http\Controllers\Api\External\OAuthAccount\OAuthAccountRedirectController;
 use App\Http\Controllers\Public\AuthController;
 use App\Http\Controllers\Public\BadgeAssignmentController;
+use App\Http\Controllers\Public\ChatController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\EasterEggController;
 use App\Http\Controllers\Public\EditorialController;
@@ -49,6 +50,24 @@ Route::post('/push-notification', [PushNotificationController::class, 'storePush
 Route::post('/presence', [PresenceController::class, 'store'])
     ->middleware('oauth.resolve')
     ->name('presence.store');
+
+Route::prefix('chat')->middleware('oauth.resolve')->group(function () {
+    Route::get('/messages', [ChatController::class, 'index'])
+        ->middleware('throttle:60,1')
+        ->name('chat.messages.index');
+
+    Route::post('/messages', [ChatController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('chat.messages.store');
+
+    Route::delete('/messages/{chatMessage}', [ChatController::class, 'destroy'])
+        ->middleware('throttle:30,1')
+        ->name('chat.messages.destroy');
+
+    Route::post('/clear', [ChatController::class, 'clear'])
+        ->middleware('throttle:10,1')
+        ->name('chat.messages.clear');
+});
 
 Route::match(['post', 'patch'], '/badge-assignment/{assignment:uuid}/seen', [BadgeAssignmentController::class, 'markAsSeen'])
     ->middleware('oauth.resolve')

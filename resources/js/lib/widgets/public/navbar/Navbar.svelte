@@ -28,6 +28,8 @@
     export let oauth = {};
 
     let mobilenavbar = false;
+    let chatMenuOpen = false;
+    let chatMenuEl;
     let notifications = [];
     let notificationPanelOpen = false;
     let notificationPermission = "unsupported";
@@ -69,6 +71,48 @@
 
     const closeNotificationPanel = () => {
         notificationPanelOpen = false;
+    };
+
+    const closeChatMenu = () => {
+        chatMenuOpen = false;
+    };
+
+    const handleChatOutsideClick = (event) => {
+        if (chatMenuOpen && chatMenuEl && !chatMenuEl.contains(event.target)) {
+            closeChatMenu();
+        }
+    };
+
+    const handleChatKeydown = (event) => {
+        if (chatMenuOpen && event.key === "Escape") {
+            closeChatMenu();
+        }
+    };
+
+    const openDiscordChat = () => {
+        closeChatMenu();
+        closeMobileNavbar();
+        closeNotificationPanel();
+        window.open("https://discord.akiba.com.br", "_blank", "noopener,noreferrer");
+    };
+
+    const openAkibaChat = () => {
+        closeChatMenu();
+        closeMobileNavbar();
+        closeNotificationPanel();
+        window.dispatchEvent(new CustomEvent("akiba:chat:toggle"));
+    };
+
+    const toggleChat = () => {
+        closeMobileNavbar();
+        closeNotificationPanel();
+
+        if (!oauth?.is_member) {
+            openDiscordChat();
+            return;
+        }
+
+        chatMenuOpen = !chatMenuOpen;
     };
 
     const loadNotifications = async () => {
@@ -252,9 +296,18 @@
 
 </script>
 
+<svelte:window on:click={handleChatOutsideClick} on:keydown={handleChatKeydown} />
+
 <nav aria-label="Navegação principal">
-    <div class="container-page flex items-center justify-between gap-4 pt-10 pb-6 md:pb-8 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:pb-8">
-        <Link href="/" class="group/logo w-52 shrink-0 focus-visible:outline-none" aria-label="Página inicial">
+    <div class="container-page flex items-center justify-between gap-4 pt-10 pb-6 md:pb-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:pb-8">
+        <Link
+            href="/"
+            class={[
+                "group/logo w-52 shrink-0 justify-self-start focus-visible:outline-none",
+                brandLogo?.src !== defaultBrandLogo.src && "-translate-y-1",
+            ]}
+            aria-label="Página inicial"
+        >
             <img
                 src={brandLogo.src}
                 alt={brandLogo.alt}
@@ -262,7 +315,7 @@
                 on:error={() => brandLogo = defaultBrandLogo}
             />
         </Link>
-        <ul class="mt-1 hidden w-full min-w-0 items-center justify-center lg:flex lg:justify-self-center">
+        <ul class="hidden w-full min-w-0 items-center justify-center lg:flex lg:justify-self-center">
             {#each navbar.public as item}
                 {@const active = isActiveNavItem(item)}
                 <li class="flex h-6 items-center gap-1 border-l border-neutral-gray/35 px-2.5 first:border-none first:pl-0 xl:px-3.5">
@@ -294,7 +347,7 @@
             {/each}
         </ul>
 
-        <div class="hidden shrink-0 items-center justify-end gap-2 lg:flex">
+        <div class="hidden shrink-0 items-center justify-end gap-2 lg:flex lg:justify-self-end">
             <form class="flex items-center" on:submit|preventDefault={submitSearch}>
                 <label for="desktop-global-search" class="sr-only">Buscar</label>
                 <input
@@ -353,6 +406,56 @@
                     />
                 </div>
             {/if}
+            <div bind:this={chatMenuEl} class="relative">
+                <button
+                    type="button"
+                    on:click|stopPropagation={toggleChat}
+                    aria-label="Abrir chat"
+                    aria-expanded={oauth?.is_member ? chatMenuOpen : undefined}
+                    aria-haspopup={oauth?.is_member ? "menu" : undefined}
+                    class={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-orange-citric px-3 font-noto-sans text-xs font-extrabold uppercase italic text-blue-night focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.buttonInteractive}`}
+                >
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>Chat</span>
+                </button>
+                {#if oauth?.is_member && chatMenuOpen}
+                    <div
+                        role="menu"
+                        transition:fade={{ duration: 120 }}
+                        class="absolute right-0 top-11 z-[70] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                    >
+                        <button
+                            type="button"
+                            role="menuitem"
+                            on:click={openAkibaChat}
+                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
+                        >
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                            <span>Chat da Akiba</span>
+                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning">
+                                Protótipo
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            on:click={openDiscordChat}
+                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
+                        >
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" x2="21" y1="14" y2="3" />
+                            </svg>
+                            <span>Discord Akiba</span>
+                        </button>
+                    </div>
+                {/if}
+            </div>
             {#if oauth?.authenticated && canOpenProfile}
                 <Tooltip position="bottom">
                     <button
@@ -391,13 +494,23 @@
                 </Link>
             {/if}
             <ThemeSwitcher
-                class="ml-1"
+                class="-ml-1"
                 {themes}
                 {selectedTheme}
                 onSelect={selectTheme}
             />
         </div>
-        <div class="flex shrink-0 items-center gap-1 lg:hidden">
+        <div class="flex shrink-0 translate-y-2 items-center gap-1 lg:hidden">
+            <button
+                type="button"
+                on:click={toggleChat}
+                aria-label="Abrir ou fechar chat da Akiba"
+                class={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-transparent text-white transition hover:text-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.iconButtonInteractive}`}
+            >
+                <svg class="public-navbar-utility-icon size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+            </button>
             {#if canRequestPushNotifications}
                 <div class="relative">
                     {#if hasActiveNotifications}
@@ -543,6 +656,7 @@
                             {/if}
                             <ThemeSwitcher
                                 size="md"
+                                variant="pill"
                                 {themes}
                                 {selectedTheme}
                                 onSelect={selectTheme}
