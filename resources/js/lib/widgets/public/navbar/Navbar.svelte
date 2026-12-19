@@ -484,14 +484,21 @@
                     />
                 </div>
             {:else}
-                <Link
-                    href={loginRedirect}
-                    class="ml-1 inline-flex min-h-8 items-center justify-center gap-2 rounded-full bg-orange-amber px-3 py-1 font-noto-sans text-xs font-extrabold uppercase italic !text-white transition duration-300 ease-out hover:-translate-y-0.5 hover:brightness-105 focus-visible:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-amber active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none"
-                    on:click={prepareLoginNavigation}
-                >
-                    <MaskIcon icon="/svg/profile.svg" class="size-4 !text-white" />
-                    Entrar
-                </Link>
+                <Tooltip position="bottom">
+                    <Link
+                        href={loginRedirect}
+                        aria-label="Entrar"
+                        class="public-navbar-avatar ml-1 flex size-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray/35 bg-transparent transition hover:border-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric"
+                        on:click={prepareLoginNavigation}
+                    >
+                        <img
+                            src="/img/placeholders/avatar.webp"
+                            alt="Entrar"
+                            class="h-full w-full object-cover object-top scale-125"
+                        />
+                    </Link>
+                    <span slot="content">Entrar</span>
+                </Tooltip>
             {/if}
             <ThemeSwitcher
                 class="-ml-1"
