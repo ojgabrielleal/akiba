@@ -494,7 +494,7 @@
                         <img
                             src="/img/placeholders/avatar-guest.png"
                             alt="Entrar"
-                            class="h-full w-full object-cover object-top"
+                            class="h-full w-full scale-125 object-cover object-top"
                         />
                     </Link>
                     <span slot="content">Entrar</span>
