@@ -311,7 +311,7 @@
     <aside
         transition:fly={{ x: 340, duration: 220 }}
         aria-label="Chat da Akiba"
-        class="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] sm:w-80 lg:w-[340px]"
+        class="fixed inset-y-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] sm:w-80 lg:w-[340px]"
     >
         <!-- Header com abas estilo Blast -->
         <header class="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-blue-marinho/95 px-2.5">
