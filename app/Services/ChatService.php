@@ -27,6 +27,10 @@ class ChatService
                 ->values();
         }
 
+        $messages->loadMorph('author', [
+            User::class => ['roles:id,public_label,label,name,weight'],
+        ]);
+
         return $messages
             ->map(fn (ChatMessage $chatMessage) => $this->format($chatMessage, $viewer))
             ->values()
@@ -76,9 +80,9 @@ class ChatService
             return 'Ouvinte';
         }
 
-        $topRole = $author->roles()
-            ->orderByDesc('weight')
-            ->first(['public_label', 'label', 'name', 'weight']);
+        $topRole = $author->relationLoaded('roles')
+            ? $author->roles->sortByDesc('weight')->first()
+            : $author->roles()->orderByDesc('weight')->first(['public_label', 'label', 'name', 'weight']);
 
         return $topRole?->public_label
             ?: $topRole?->label

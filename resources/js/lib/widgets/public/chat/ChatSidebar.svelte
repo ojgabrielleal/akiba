@@ -9,7 +9,7 @@
 
     const OPEN_KEY = "akiba:chat:open";
     const WELCOME_KEY = "akiba:chat:welcome_dismissed";
-    const POLL_INTERVAL_MS = 4000;
+    const POLL_INTERVAL_MS = 10000;
 
     let open = false;
     let playerBarVisible = false;
