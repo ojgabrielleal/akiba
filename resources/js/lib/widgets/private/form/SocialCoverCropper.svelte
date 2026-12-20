@@ -10,7 +10,7 @@
             label: "Feed (4:5)",
             width: 1080,
             height: 1350,
-            aspectClass: "aspect-[4/5] w-52 sm:w-56",
+            ratio: 4 / 5,
             filename: "social-feed-cover.jpg",
         },
         story: {
@@ -18,7 +18,7 @@
             label: "Stories (9:16)",
             width: 1080,
             height: 1920,
-            aspectClass: "aspect-[9/16] w-40 sm:w-44",
+            ratio: 9 / 16,
             filename: "social-story-cover.jpg",
         },
     };
@@ -27,17 +27,18 @@
     let imageSrc = null;
     let objectUrl = null;
     let imageElement = null;
-    let frameElement = null;
     let naturalWidth = 0;
     let naturalHeight = 0;
     let imageLoaded = false;
     let imageError = false;
-    let frameWidth = 0;
-    let frameHeight = 0;
+    let stageWidth = 0;
+    let stageHeight = 0;
 
+    // nx, ny in [-1, 1] represent the crop box position within the available slack.
+    // scale in [0.3, 1] represents the crop box size relative to the largest box that fits.
     let crops = {
-        feed: { nx: 0, ny: 0, zoom: 1 },
-        story: { nx: 0, ny: 0, zoom: 1 },
+        feed: { nx: 0, ny: 0, scale: 1 },
+        story: { nx: 0, ny: 0, scale: 1 },
     };
 
     let dragging = false;
@@ -90,15 +91,15 @@
 
     export function resetAll() {
         crops = {
-            feed: { nx: 0, ny: 0, zoom: 1 },
-            story: { nx: 0, ny: 0, zoom: 1 },
+            feed: { nx: 0, ny: 0, scale: 1 },
+            story: { nx: 0, ny: 0, scale: 1 },
         };
     }
 
     function resetCurrent() {
         crops = {
             ...crops,
-            [activePreset]: { nx: 0, ny: 0, zoom: 1 },
+            [activePreset]: { nx: 0, ny: 0, scale: 1 },
         };
     }
 
@@ -119,34 +120,33 @@
         return Math.min(max, Math.max(min, value));
     }
 
-    function computeMetrics(fW, fH, natW, natH, zoom) {
-        if (!fW || !fH || !natW || !natH) {
-            return { dispW: 0, dispH: 0, maxOffsetX: 0, maxOffsetY: 0 };
+    function computeBox(areaW, areaH, ratio, crop) {
+        if (!areaW || !areaH || !ratio) {
+            return { x: 0, y: 0, w: 0, h: 0, maxX: 0, maxY: 0 };
         }
 
-        const baseScale = Math.max(fW / natW, fH / natH);
-        const dispW = natW * baseScale * zoom;
-        const dispH = natH * baseScale * zoom;
-        const maxOffsetX = Math.max(0, (dispW - fW) / 2);
-        const maxOffsetY = Math.max(0, (dispH - fH) / 2);
+        const areaRatio = areaW / areaH;
+        const maxBoxW = areaRatio >= ratio ? areaH * ratio : areaW;
+        const maxBoxH = areaRatio >= ratio ? areaH : areaW / ratio;
 
-        return { dispW, dispH, maxOffsetX, maxOffsetY };
+        const w = maxBoxW * crop.scale;
+        const h = maxBoxH * crop.scale;
+        const maxX = Math.max(0, areaW - w);
+        const maxY = Math.max(0, areaH - h);
+        const x = ((crop.nx + 1) / 2) * maxX;
+        const y = ((crop.ny + 1) / 2) * maxY;
+
+        return { x, y, w, h, maxX, maxY };
     }
 
-    $: metrics = computeMetrics(
-        frameWidth,
-        frameHeight,
-        naturalWidth,
-        naturalHeight,
-        currentCrop.zoom,
-    );
+    $: box = computeBox(stageWidth, stageHeight, currentPreset.ratio, currentCrop);
 
-    $: imageStyle = imageLoaded && metrics.dispW > 0
-        ? `width: ${metrics.dispW}px; height: ${metrics.dispH}px; transform: translate(-50%, -50%) translate(${currentCrop.nx * metrics.maxOffsetX}px, ${currentCrop.ny * metrics.maxOffsetY}px);`
+    $: boxStyle = imageLoaded && box.w > 0
+        ? `left: ${box.x}px; top: ${box.y}px; width: ${box.w}px; height: ${box.h}px;`
         : "";
 
     function onPointerDown(event) {
-        if (!imageLoaded) return;
+        if (!imageLoaded || box.w <= 0) return;
         dragging = true;
         dragStartX = event.clientX;
         dragStartY = event.clientY;
@@ -161,11 +161,11 @@
         const dx = event.clientX - dragStartX;
         const dy = event.clientY - dragStartY;
 
-        const nextNx = metrics.maxOffsetX > 0
-            ? clamp(dragOriginNx + dx / metrics.maxOffsetX, -1, 1)
+        const nextNx = box.maxX > 0
+            ? clamp(dragOriginNx + (dx / box.maxX) * 2, -1, 1)
             : 0;
-        const nextNy = metrics.maxOffsetY > 0
-            ? clamp(dragOriginNy + dy / metrics.maxOffsetY, -1, 1)
+        const nextNy = box.maxY > 0
+            ? clamp(dragOriginNy + (dy / box.maxY) * 2, -1, 1)
             : 0;
 
         crops = {
@@ -184,13 +184,13 @@
         event.currentTarget.releasePointerCapture?.(event.pointerId);
     }
 
-    function onZoomInput(event) {
-        const zoom = Number(event.currentTarget.value);
+    function onScaleInput(event) {
+        const scale = Number(event.currentTarget.value);
         crops = {
             ...crops,
             [activePreset]: {
                 ...currentCrop,
-                zoom,
+                scale,
             },
         };
     }
@@ -200,6 +200,8 @@
 
         const preset = PRESETS[presetKey];
         const crop = crops[presetKey];
+        const sourceBox = computeBox(naturalWidth, naturalHeight, preset.ratio, crop);
+
         const canvas = document.createElement("canvas");
         canvas.width = preset.width;
         canvas.height = preset.height;
@@ -207,22 +209,21 @@
         const ctx = canvas.getContext("2d");
         if (!ctx) return null;
 
-        const baseScale = Math.max(
-            preset.width / naturalWidth,
-            preset.height / naturalHeight,
-        );
-        const drawW = naturalWidth * baseScale * crop.zoom;
-        const drawH = naturalHeight * baseScale * crop.zoom;
-        const maxOffsetX = Math.max(0, (drawW - preset.width) / 2);
-        const maxOffsetY = Math.max(0, (drawH - preset.height) / 2);
-        const drawX = (preset.width - drawW) / 2 + crop.nx * maxOffsetX;
-        const drawY = (preset.height - drawH) / 2 + crop.ny * maxOffsetY;
-
         ctx.fillStyle = "#000014";
         ctx.fillRect(0, 0, preset.width, preset.height);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(imageElement, drawX, drawY, drawW, drawH);
+        ctx.drawImage(
+            imageElement,
+            sourceBox.x,
+            sourceBox.y,
+            sourceBox.w,
+            sourceBox.h,
+            0,
+            0,
+            preset.width,
+            preset.height,
+        );
 
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
         if (!blob) return null;
@@ -276,16 +277,9 @@
 
         <div class="flex flex-col items-center">
             <div
-                bind:this={frameElement}
-                bind:clientWidth={frameWidth}
-                bind:clientHeight={frameHeight}
-                class="relative overflow-hidden rounded-lg border border-blue-marinho/20 bg-blue-night select-none touch-none {currentPreset.aspectClass} {dragging ? 'cursor-grabbing' : 'cursor-grab'}"
-                role="application"
-                aria-label={`Recorte para ${currentPreset.label}. Arraste para ajustar a posição da imagem.`}
-                on:pointerdown={onPointerDown}
-                on:pointermove={onPointerMove}
-                on:pointerup={onPointerUp}
-                on:pointercancel={onPointerUp}
+                bind:clientWidth={stageWidth}
+                bind:clientHeight={stageHeight}
+                class="relative inline-block max-w-full overflow-hidden rounded-lg border border-blue-marinho/20 bg-blue-night select-none"
             >
                 <img
                     bind:this={imageElement}
@@ -293,23 +287,33 @@
                     alt="Prévia da capa para recorte"
                     crossorigin="anonymous"
                     draggable="false"
-                    class="pointer-events-none absolute top-1/2 left-1/2 max-w-none"
-                    style={imageStyle}
+                    class="block h-auto max-h-[380px] w-auto max-w-full"
                     on:load={handleImageLoad}
                     on:error={handleImageError}
                 />
 
-                {#if imageLoaded}
-                    <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
-                        <div class="border-r border-b border-white/20"></div>
-                        <div class="border-r border-b border-white/20"></div>
-                        <div class="border-b border-white/20"></div>
-                        <div class="border-r border-b border-white/20"></div>
-                        <div class="border-r border-b border-white/20"></div>
-                        <div class="border-b border-white/20"></div>
-                        <div class="border-r border-white/20"></div>
-                        <div class="border-r border-white/20"></div>
-                        <div></div>
+                {#if imageLoaded && box.w > 0}
+                    <div
+                        class="absolute touch-none border-2 border-orange-citric shadow-[0_0_0_9999px_rgba(0,0,20,0.55)] {dragging ? 'cursor-grabbing' : 'cursor-move'}"
+                        style={boxStyle}
+                        role="application"
+                        aria-label={`Área de recorte para ${currentPreset.label}. Arraste para escolher a região da imagem.`}
+                        on:pointerdown={onPointerDown}
+                        on:pointermove={onPointerMove}
+                        on:pointerup={onPointerUp}
+                        on:pointercancel={onPointerUp}
+                    >
+                        <div class="pointer-events-none grid h-full w-full grid-cols-3 grid-rows-3">
+                            <div class="border-r border-b border-white/30"></div>
+                            <div class="border-r border-b border-white/30"></div>
+                            <div class="border-b border-white/30"></div>
+                            <div class="border-r border-b border-white/30"></div>
+                            <div class="border-r border-b border-white/30"></div>
+                            <div class="border-b border-white/30"></div>
+                            <div class="border-r border-white/30"></div>
+                            <div class="border-r border-white/30"></div>
+                            <div></div>
+                        </div>
                     </div>
                 {/if}
 
@@ -322,21 +326,21 @@
 
             {#if imageLoaded}
                 <div class="mt-3 flex w-full max-w-xs items-center gap-3">
-                    <label for="social-crop-zoom" class="shrink-0 font-noto-sans text-xs font-bold text-gray-600">
-                        Zoom
+                    <label for="social-crop-scale" class="shrink-0 font-noto-sans text-xs font-bold text-gray-600">
+                        Área
                     </label>
                     <input
-                        id="social-crop-zoom"
+                        id="social-crop-scale"
                         type="range"
-                        min="1"
-                        max="3"
-                        step="0.05"
-                        value={currentCrop.zoom}
-                        on:input={onZoomInput}
+                        min="0.3"
+                        max="1"
+                        step="0.02"
+                        value={currentCrop.scale}
+                        on:input={onScaleInput}
                         class="h-1.5 w-full cursor-pointer accent-orange-citric"
                     />
                     <span class="w-10 shrink-0 text-right font-noto-sans text-xs font-bold text-gray-500">
-                        {Math.round(currentCrop.zoom * 100)}%
+                        {Math.round(currentCrop.scale * 100)}%
                     </span>
                 </div>
             {/if}
