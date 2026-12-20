@@ -508,16 +508,55 @@
             />
         </div>
         <div class="flex shrink-0 translate-y-2 items-center gap-1 lg:hidden">
-            <button
-                type="button"
-                on:click={toggleChat}
-                aria-label="Abrir ou fechar chat da Akiba"
-                class={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-transparent text-white transition hover:text-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.iconButtonInteractive}`}
-            >
-                <svg class="public-navbar-utility-icon size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-            </button>
+            <div class="relative">
+                <button
+                    type="button"
+                    on:click|stopPropagation={toggleChat}
+                    aria-label="Abrir ou fechar chat da Akiba"
+                    aria-expanded={oauth?.is_member ? chatMenuOpen : undefined}
+                    aria-haspopup={oauth?.is_member ? "menu" : undefined}
+                    class={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-transparent text-white transition hover:text-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.iconButtonInteractive}`}
+                >
+                    <svg class="public-navbar-utility-icon size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                </button>
+                {#if oauth?.is_member && chatMenuOpen}
+                    <div
+                        role="menu"
+                        transition:fade={{ duration: 120 }}
+                        class="absolute right-0 top-11 z-[70] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                    >
+                        <button
+                            type="button"
+                            role="menuitem"
+                            on:click={openAkibaChat}
+                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
+                        >
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                            <span>Chat da Akiba</span>
+                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning">
+                                Protótipo
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            on:click={openDiscordChat}
+                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
+                        >
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" x2="21" y1="14" y2="3" />
+                            </svg>
+                            <span>Discord Akiba</span>
+                        </button>
+                    </div>
+                {/if}
+            </div>
             {#if canRequestPushNotifications}
                 <div class="relative">
                     {#if hasActiveNotifications}

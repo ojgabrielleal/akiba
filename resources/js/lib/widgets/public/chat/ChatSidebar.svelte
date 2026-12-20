@@ -16,6 +16,7 @@
     let activeTab = "chat";
     let welcomeDismissed = false;
     let messages = [];
+    let onlineUsers = [];
     let viewerRole = "";
     let lastId = 0;
     let draft = "";
@@ -34,31 +35,7 @@
     $: myAvatar = profile?.avatar || "/img/placeholders/avatar.webp";
     $: loginRedirect = `/entrar?reason=default&redirect=${encodeURIComponent($page.url ?? "/")}`;
     $: groupedMessages = buildGroupedMessages(messages);
-    $: activeUsers = buildActiveUsers(messages, authenticated, myName, myAvatar, oauth?.is_member, viewerRole);
-
-    const buildActiveUsers = (items, isAuth, currentName, currentAvatar, isInternal, currentRole) => {
-        const map = new Map();
-
-        if (isAuth && currentName) {
-            map.set(currentName.toLowerCase(), {
-                name: currentName,
-                avatar: currentAvatar,
-                is_internal: Boolean(isInternal),
-                role: currentRole || (isInternal ? "Equipe Akiba" : "Ouvinte"),
-            });
-        }
-
-        for (let i = items.length - 1; i >= 0; i--) {
-            const author = items[i]?.author;
-            if (!author?.name) continue;
-            const key = author.name.toLowerCase();
-            if (!map.has(key)) {
-                map.set(key, author);
-            }
-        }
-
-        return Array.from(map.values());
-    };
+    $: activeUsers = onlineUsers;
 
     const formatDayLabel = (day) => {
         if (!day) return "";
@@ -107,6 +84,9 @@
             });
 
             const incoming = Array.isArray(data?.messages) ? data.messages : [];
+            if (Array.isArray(data?.online_users)) {
+                onlineUsers = data.online_users;
+            }
             if (data?.viewer_role) {
                 viewerRole = data.viewer_role;
             }
@@ -284,7 +264,7 @@
     onMount(() => {
         try {
             welcomeDismissed = localStorage.getItem(WELCOME_KEY) === "1";
-            if (localStorage.getItem(OPEN_KEY) === "1") {
+            if (authenticated && localStorage.getItem(OPEN_KEY) === "1") {
                 open = true;
                 window.dispatchEvent(new CustomEvent("akiba:chat:state", { detail: { open: true } }));
                 fetchMessages(true);
@@ -331,8 +311,8 @@
         transition:fly={{ x: 340, duration: 220 }}
         aria-label="Chat da Akiba"
         class={[
-            "fixed top-0 right-0 z-[140] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:w-[400px]",
-            playerBarVisible ? "bottom-[5.25rem]" : "bottom-0",
+            "fixed top-0 right-0 z-[200] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:w-[400px]",
+            playerBarVisible ? "bottom-0 sm:bottom-[5.25rem]" : "bottom-0",
         ]}
     >
         <!-- Header com abas estilo Blast -->

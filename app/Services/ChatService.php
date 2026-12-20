@@ -5,9 +5,54 @@ namespace App\Services;
 use App\Models\ChatMessage;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class ChatService
 {
+    private const ONLINE_CACHE_KEY = 'chat:online_users';
+    private const ONLINE_TTL_SECONDS = 35;
+
+    public function touchOnline(?Model $member): array
+    {
+        $now = now()->timestamp;
+        $cutoff = $now - self::ONLINE_TTL_SECONDS;
+
+        /** @var array<string, array<string, mixed>> $users */
+        $users = Cache::get(self::ONLINE_CACHE_KEY, []);
+
+        $users = array_filter(
+            $users,
+            fn (array $entry) => ($entry['last_seen'] ?? 0) >= $cutoff
+        );
+
+        if ($member) {
+            $key = $member->getMorphClass().':'.$member->getKey();
+            $isInternal = $member instanceof User;
+
+            if ($isInternal && ! $member->relationLoaded('roles')) {
+                $member->load('roles:id,public_label,label,name,weight');
+            }
+
+            $users[$key] = [
+                'name' => $member->nickname
+                    ?: $member->username
+                    ?: $member->name
+                    ?: 'Ouvinte',
+                'avatar' => $member->avatar ?: '/img/placeholders/avatar.webp',
+                'is_internal' => $isInternal,
+                'role' => $this->resolveRoleLabel($member),
+                'last_seen' => $now,
+            ];
+        }
+
+        Cache::put(self::ONLINE_CACHE_KEY, $users, now()->addMinutes(2));
+
+        return array_values(array_map(function (array $entry) {
+            unset($entry['last_seen']);
+
+            return $entry;
+        }, $users));
+    }
     public function list(int $afterId = 0, int $limit = 60, ?Model $viewer = null): array
     {
         $query = ChatMessage::query()->with('author');

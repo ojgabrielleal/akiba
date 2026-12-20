@@ -30,6 +30,7 @@ class ChatController extends Controller
             'last_id' => $lastId,
             'can_send' => (bool) $member,
             'viewer_role' => $this->chatService->resolveRoleLabel($member),
+            'online_users' => $this->chatService->touchOnline($member),
         ]);
     }
 
