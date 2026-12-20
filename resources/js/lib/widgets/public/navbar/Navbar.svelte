@@ -424,7 +424,7 @@
                     <div
                         role="menu"
                         transition:fade={{ duration: 120 }}
-                        class="fixed right-4 top-20 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)] lg:absolute lg:right-0 lg:top-11"
+                        class="absolute right-0 top-11 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
                     >
                         <button
                             type="button"
@@ -525,7 +525,7 @@
                     <div
                         role="menu"
                         transition:fade={{ duration: 120 }}
-                        class="fixed right-4 top-20 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)] lg:absolute lg:right-0 lg:top-11"
+                        class="absolute right-0 top-11 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
                     >
                         <button
                             type="button"
@@ -730,7 +730,7 @@
         style:--push-bottom={`calc(${playerBarVisible ? "5.5rem" : "1rem"} + env(safe-area-inset-bottom))`}
         style:--cookie-offset={`${cookieConsentVisible ? cookieConsentHeight + 12 : 0}px`}
         class={[
-            "push-prompt fixed bottom-[calc(var(--push-bottom)+var(--cookie-offset))] 2xl:bottom-[var(--push-bottom)] left-4 right-4 z-[130] max-w-sm rounded-2xl border border-suspense-aurora/10 bg-blue-night/95 p-4 font-noto-sans text-suspense-aurora shadow-2xl shadow-blue-night/30 backdrop-blur-md [[data-public-theme=light]_&]:bg-white/95 [[data-public-theme=light]_&]:!text-[#000014] sm:right-auto sm:w-96 transition-[bottom] duration-300 ease-out motion-reduce:transition-none",
+            "push-prompt fixed bottom-[calc(var(--push-bottom)+var(--cookie-offset))] 2xl:bottom-[var(--push-bottom)] left-4 right-4 z-[130] rounded-2xl border border-suspense-aurora/10 bg-blue-night/95 p-4 font-noto-sans text-suspense-aurora shadow-2xl shadow-blue-night/30 backdrop-blur-md [[data-public-theme=light]_&]:bg-white/95 [[data-public-theme=light]_&]:!text-[#000014] sm:right-auto sm:w-96 transition-[bottom] duration-300 ease-out motion-reduce:transition-none",
         ]}
     >
         <button
