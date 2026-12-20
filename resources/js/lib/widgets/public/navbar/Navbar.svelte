@@ -430,13 +430,13 @@
                             type="button"
                             role="menuitem"
                             on:click={openAkibaChat}
-                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
+                            class="group flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
                         >
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                             </svg>
                             <span>Chat da Akiba</span>
-                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning">
+                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning transition group-hover:bg-blue-night group-hover:text-orange-citric">
                                 Protótipo
                             </span>
                         </button>
@@ -531,13 +531,13 @@
                             type="button"
                             role="menuitem"
                             on:click={openAkibaChat}
-                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
+                            class="group flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/90 transition hover:bg-orange-citric hover:text-blue-night"
                         >
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                             </svg>
                             <span>Chat da Akiba</span>
-                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning">
+                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning transition group-hover:bg-blue-night group-hover:text-orange-citric">
                                 Protótipo
                             </span>
                         </button>
