@@ -424,7 +424,7 @@
                     <div
                         role="menu"
                         transition:fade={{ duration: 120 }}
-                        class="absolute right-0 top-11 z-[70] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                        class="fixed right-4 top-20 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)] lg:absolute lg:right-0 lg:top-11"
                     >
                         <button
                             type="button"
@@ -525,7 +525,7 @@
                     <div
                         role="menu"
                         transition:fade={{ duration: 120 }}
-                        class="absolute right-0 top-11 z-[70] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                        class="fixed right-4 top-20 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)] lg:absolute lg:right-0 lg:top-11"
                     >
                         <button
                             type="button"

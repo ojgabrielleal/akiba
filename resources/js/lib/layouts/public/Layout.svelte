@@ -155,7 +155,7 @@
     data-public-theme-scope={publicThemeEnabled ? "" : null}
     data-public-theme={publicThemeEnabled ? "akiba" : null}
 >
-    <header class="public-header-background relative bg-blue-night">
+    <header class="public-header-background relative z-40 bg-blue-night">
         <ChristmasLights />
         <Navbar {oauth} />
     </header>
