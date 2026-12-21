@@ -248,6 +248,47 @@
         }
     };
 
+    const toggleMuteUser = async (user) => {
+        if (!isModerator || !user?.key) return;
+        const action = user.is_muted ? "unmute" : "mute";
+        errorMessage = "";
+
+        try {
+            const { data } = await axios.post("/chat/moderation/mute", {
+                member_key: user.key,
+                action,
+            });
+            if (Array.isArray(data?.online_users)) {
+                onlineUsers = data.online_users;
+            }
+        } catch (error) {
+            errorMessage =
+                error?.response?.data?.message ||
+                "Não foi possível atualizar o silenciamento.";
+        }
+    };
+
+    const toggleBanUser = async (user) => {
+        if (!isModerator || !user?.key) return;
+        const action = user.is_banned ? "unban" : "ban";
+        if (action === "ban" && !window.confirm(`Banir ${user.name} do chat?`)) return;
+        errorMessage = "";
+
+        try {
+            const { data } = await axios.post("/chat/moderation/ban", {
+                member_key: user.key,
+                action,
+            });
+            if (Array.isArray(data?.online_users)) {
+                onlineUsers = data.online_users;
+            }
+        } catch (error) {
+            errorMessage =
+                error?.response?.data?.message ||
+                "Não foi possível atualizar o banimento.";
+        }
+    };
+
     const autoResizeInput = () => {
         if (!inputEl) return;
         inputEl.style.height = "auto";
@@ -502,7 +543,7 @@
                     </p>
                 {:else}
                     <ul class="space-y-1.5">
-                        {#each activeUsers as user (user.name)}
+                        {#each activeUsers as user (user.key || user.name)}
                             <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-white/5">
                                 <img
                                     src={user.avatar || "/img/placeholders/avatar.webp"}
@@ -515,6 +556,11 @@
                                     </p>
                                     <p class="text-[10px] font-semibold uppercase tracking-wide text-suspense-aurora/45">
                                         {user.role || (user.is_internal ? "Equipe Akiba" : "Ouvinte")}
+                                        {#if user.is_banned}
+                                            <span class="ml-1 text-orange-amber">· Banido</span>
+                                        {:else if user.is_muted}
+                                            <span class="ml-1 text-orange-amber">· Silenciado</span>
+                                        {/if}
                                     </p>
                                 </div>
                                 {#if isModerator}
@@ -533,10 +579,14 @@
                                         </button>
                                         <button
                                             type="button"
-                                            on:click={() => (errorMessage = `Mute de ${user.name} ainda é apenas visual no protótipo.`)}
-                                            aria-label={`Silenciar ${user.name}`}
-                                            title={`Silenciar ${user.name}`}
-                                            class={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-orange-morning/75 hover:bg-orange-citric hover:text-blue-night ${publicAnimations.iconButtonInteractive}`}
+                                            on:click={() => toggleMuteUser(user)}
+                                            disabled={!user.key}
+                                            aria-label={user.is_muted ? `Remover silêncio de ${user.name}` : `Silenciar ${user.name}`}
+                                            title={user.is_muted ? `Remover silêncio de ${user.name}` : `Silenciar ${user.name} (15 min)`}
+                                            class={[
+                                                `inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded hover:bg-orange-citric hover:text-blue-night disabled:cursor-not-allowed disabled:opacity-40 ${publicAnimations.iconButtonInteractive}`,
+                                                user.is_muted ? "bg-orange-citric/20 text-orange-citric" : "text-orange-morning/75",
+                                            ]}
                                         >
                                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M11 5 6 9H2v6h4l5 4V5Z" />
@@ -546,10 +596,14 @@
                                         </button>
                                         <button
                                             type="button"
-                                            on:click={() => (errorMessage = `Banimento de ${user.name} ainda é apenas visual no protótipo.`)}
-                                            aria-label={`Banir ${user.name}`}
-                                            title={`Banir ${user.name}`}
-                                            class={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-orange-morning/75 hover:bg-orange-citric hover:text-blue-night ${publicAnimations.iconButtonInteractive}`}
+                                            on:click={() => toggleBanUser(user)}
+                                            disabled={!user.key}
+                                            aria-label={user.is_banned ? `Desbanir ${user.name}` : `Banir ${user.name}`}
+                                            title={user.is_banned ? `Desbanir ${user.name}` : `Banir ${user.name}`}
+                                            class={[
+                                                `inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded hover:bg-orange-citric hover:text-blue-night disabled:cursor-not-allowed disabled:opacity-40 ${publicAnimations.iconButtonInteractive}`,
+                                                user.is_banned ? "bg-orange-citric/20 text-orange-citric" : "text-orange-morning/75",
+                                            ]}
                                         >
                                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <circle cx="12" cy="12" r="10" />

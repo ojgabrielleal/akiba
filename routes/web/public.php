@@ -67,6 +67,14 @@ Route::prefix('chat')->middleware('oauth.resolve')->group(function () {
     Route::post('/clear', [ChatController::class, 'clear'])
         ->middleware('throttle:10,1')
         ->name('chat.messages.clear');
+
+    Route::post('/moderation/mute', [ChatController::class, 'mute'])
+        ->middleware('throttle:30,1')
+        ->name('chat.moderation.mute');
+
+    Route::post('/moderation/ban', [ChatController::class, 'ban'])
+        ->middleware('throttle:30,1')
+        ->name('chat.moderation.ban');
 });
 
 Route::match(['post', 'patch'], '/badge-assignment/{assignment:uuid}/seen', [BadgeAssignmentController::class, 'markAsSeen'])

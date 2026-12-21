@@ -44,6 +44,18 @@ class ChatController extends Controller
             ], 401);
         }
 
+        if ($this->chatService->isBanned($member)) {
+            return response()->json([
+                'message' => 'Você foi banido do chat.',
+            ], 403);
+        }
+
+        if ($this->chatService->isMuted($member)) {
+            return response()->json([
+                'message' => 'Você está silenciado no chat no momento.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'message' => ['required', 'string', 'min:1', 'max:500'],
         ]);
@@ -87,6 +99,78 @@ class ChatController extends Controller
         return response()->json([
             'cleared' => true,
             'deleted_count' => $deletedCount,
+        ]);
+    }
+
+    public function mute(Request $request): JsonResponse
+    {
+        $member = AuthenticatedMember::fromRequest($request);
+
+        if (! ($member instanceof \App\Models\User)) {
+            return response()->json([
+                'message' => 'Apenas a equipe pode silenciar usuários.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'member_key' => ['required', 'string', 'max:255'],
+            'action' => ['nullable', 'string', 'in:mute,unmute'],
+            'minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
+        ]);
+
+        if ($validated['member_key'] === $this->chatService->memberKey($member)) {
+            return response()->json([
+                'message' => 'Você não pode silenciar a si mesmo.',
+            ], 422);
+        }
+
+        $action = $validated['action'] ?? 'mute';
+        $minutes = (int) ($validated['minutes'] ?? 15);
+
+        if ($action === 'unmute') {
+            $this->chatService->unmuteUser($validated['member_key']);
+        } else {
+            $this->chatService->muteUser($validated['member_key'], $minutes);
+        }
+
+        return response()->json([
+            'muted' => $action !== 'unmute',
+            'online_users' => $this->chatService->touchOnline($member),
+        ]);
+    }
+
+    public function ban(Request $request): JsonResponse
+    {
+        $member = AuthenticatedMember::fromRequest($request);
+
+        if (! ($member instanceof \App\Models\User)) {
+            return response()->json([
+                'message' => 'Apenas a equipe pode banir usuários.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'member_key' => ['required', 'string', 'max:255'],
+            'action' => ['nullable', 'string', 'in:ban,unban'],
+        ]);
+
+        if ($validated['member_key'] === $this->chatService->memberKey($member)) {
+            return response()->json([
+                'message' => 'Você não pode banir a si mesmo.',
+            ], 422);
+        }
+
+        $action = $validated['action'] ?? 'ban';
+
+        if ($action === 'unban') {
+            $this->chatService->unbanUser($validated['member_key']);
+        } else {
+            $this->chatService->banUser($validated['member_key']);
+        }
+
+        return response()->json([
+            'banned' => $action !== 'unban',
+            'online_users' => $this->chatService->touchOnline($member),
         ]);
     }
 }

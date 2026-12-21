@@ -11,11 +11,91 @@ class ChatService
 {
     private const ONLINE_CACHE_KEY = 'chat:online_users';
     private const ONLINE_TTL_SECONDS = 35;
+    private const MUTED_CACHE_KEY = 'chat:muted_users';
+    private const BANNED_CACHE_KEY = 'chat:banned_users';
+    private const DEFAULT_MUTE_MINUTES = 15;
+
+    public function memberKey(Model $member): string
+    {
+        return $member->getMorphClass().':'.$member->getKey();
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function getMutedMap(): array
+    {
+        $now = now()->timestamp;
+        /** @var array<string, int> $muted */
+        $muted = Cache::get(self::MUTED_CACHE_KEY, []);
+
+        $active = array_filter($muted, fn ($until) => (int) $until > $now);
+        if (count($active) !== count($muted)) {
+            Cache::put(self::MUTED_CACHE_KEY, $active, now()->addDays(7));
+        }
+
+        return $active;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function getBannedMap(): array
+    {
+        /** @var array<string, int> $banned */
+        $banned = Cache::get(self::BANNED_CACHE_KEY, []);
+
+        return is_array($banned) ? $banned : [];
+    }
+
+    public function isMuted(Model $member): bool
+    {
+        $muted = $this->getMutedMap();
+
+        return isset($muted[$this->memberKey($member)]);
+    }
+
+    public function isBanned(Model $member): bool
+    {
+        $banned = $this->getBannedMap();
+
+        return isset($banned[$this->memberKey($member)]);
+    }
+
+    public function muteUser(string $memberKey, int $minutes = self::DEFAULT_MUTE_MINUTES): void
+    {
+        $muted = $this->getMutedMap();
+        $muted[$memberKey] = now()->addMinutes($minutes)->timestamp;
+        Cache::put(self::MUTED_CACHE_KEY, $muted, now()->addDays(7));
+    }
+
+    public function unmuteUser(string $memberKey): void
+    {
+        $muted = $this->getMutedMap();
+        unset($muted[$memberKey]);
+        Cache::put(self::MUTED_CACHE_KEY, $muted, now()->addDays(7));
+    }
+
+    public function banUser(string $memberKey): void
+    {
+        $banned = $this->getBannedMap();
+        $banned[$memberKey] = now()->timestamp;
+        Cache::put(self::BANNED_CACHE_KEY, $banned, now()->addDays(30));
+    }
+
+    public function unbanUser(string $memberKey): void
+    {
+        $banned = $this->getBannedMap();
+        unset($banned[$memberKey]);
+        Cache::put(self::BANNED_CACHE_KEY, $banned, now()->addDays(30));
+    }
 
     public function touchOnline(?Model $member): array
     {
         $now = now()->timestamp;
         $cutoff = $now - self::ONLINE_TTL_SECONDS;
+        $muted = $this->getMutedMap();
+        $banned = $this->getBannedMap();
 
         /** @var array<string, array<string, mixed>> $users */
         $users = Cache::get(self::ONLINE_CACHE_KEY, []);
@@ -26,7 +106,7 @@ class ChatService
         );
 
         if ($member) {
-            $key = $member->getMorphClass().':'.$member->getKey();
+            $key = $this->memberKey($member);
             $isInternal = $member instanceof User;
 
             if ($isInternal && ! $member->relationLoaded('roles')) {
@@ -34,6 +114,7 @@ class ChatService
             }
 
             $users[$key] = [
+                'key' => $key,
                 'name' => $member->nickname
                     ?: $member->username
                     ?: $member->name
@@ -47,11 +128,14 @@ class ChatService
 
         Cache::put(self::ONLINE_CACHE_KEY, $users, now()->addMinutes(2));
 
-        return array_values(array_map(function (array $entry) {
+        return array_values(array_map(function (array $entry, string $key) use ($muted, $banned) {
             unset($entry['last_seen']);
+            $entry['key'] = $entry['key'] ?? $key;
+            $entry['is_muted'] = isset($muted[$entry['key']]);
+            $entry['is_banned'] = isset($banned[$entry['key']]);
 
             return $entry;
-        }, $users));
+        }, $users, array_keys($users)));
     }
     public function list(int $afterId = 0, int $limit = 60, ?Model $viewer = null): array
     {
