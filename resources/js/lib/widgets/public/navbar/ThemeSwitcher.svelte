@@ -63,7 +63,7 @@
 </script>
 
 {#if variant === "pill"}
-    <div class={["theme-switcher-pill flex shrink-0 items-center -space-x-0.5 rounded-full p-0.5 h-7", className]} aria-label="Selecionar tema">
+    <div class={["theme-switcher-pill flex shrink-0 items-center gap-0.5 rounded-full p-0.5 h-7", className]} aria-label="Selecionar tema">
         {#each themes as item}
             <button
                 type="button"

@@ -96,7 +96,7 @@
             </div>
         </div>
 
-        <div class="mt-8 flex flex-col gap-2 border-t border-blue-skywave/15 pt-4 font-noto-sans text-xs font-bold text-suspense-aurora/45 uppercase italic sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-8 flex flex-col gap-2 border-t border-blue-skywave/15 pt-4 font-noto-sans text-xs font-bold text-suspense-aurora/60 uppercase italic sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
                 <span>© Rede Akiba 2016 - {currentYear}</span>
                 <span class="hidden text-blue-skywave/35 sm:inline" aria-hidden="true">|</span>

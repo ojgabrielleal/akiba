@@ -431,7 +431,7 @@
         </div>
         <div class="mx-3 mb-5 flex flex-col gap-2" data-player-controls>
             <div class="flex justify-between items-center px-1">
-                <span class="text-[10px] text-suspense-aurora/40 font-extrabold uppercase">
+                <span class="text-[10px] text-suspense-aurora/65 font-extrabold uppercase">
                     Volume
                 </span>
                 <span class={[
@@ -446,6 +446,7 @@
                 id="volume"
                 name="volume"
                 type="range"
+                aria-label="Volume do player"
                 min="0"
                 max="1"
                 step="0.01"
