@@ -72,10 +72,6 @@ export default defineConfig(() => {
                         if (id.includes('/resources/js/pages/private/')) {
                             return 'private-pages';
                         }
-
-                        if (id.includes('/resources/js/pages/public/')) {
-                            return 'public-pages';
-                        }
                     }
                 }
             }
