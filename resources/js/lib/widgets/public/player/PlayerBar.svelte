@@ -252,31 +252,45 @@
                 </div>
             </div>
 
-            <button
-                type="button"
-                aria-label={$player.loading ? "Carregando rádio" : $player.playing ? "Pausar rádio" : "Tocar rádio"}
-                aria-busy={$player.loading}
-                disabled={$player.loading && !$player.playing}
-                class={[
-                    "relative z-10",
-                    "flex size-11 cursor-pointer items-center justify-center rounded-full transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none",
-                    { "bg-orange-amber": !$player.playing },
-                    { "bg-blue-skywave": $player.playing },
-                    { "cursor-wait": $player.loading },
-                ]}
-                on:click={toggleAudio}
-            >
-                {#if $player.loading}
-                    <LoadingSpinner size="sm" tone="dark" label="Carregando rádio" />
-                {:else}
-                    <img
-                        src={$player.playing ? "/svg/pause.svg" : "/svg/play.svg"}
-                        alt=""
-                        aria-hidden="true"
-                        class="w-4"
-                    />
+            <div class="relative z-10">
+                {#if !$player.playing && !$player.loading}
+                    <button
+                        type="button"
+                        on:click={toggleAudio}
+                        class="absolute -top-11 right-0 z-20 cursor-pointer whitespace-nowrap rounded-full bg-orange-citric px-3 py-1 font-noto-sans text-[0.65rem] font-black uppercase italic tracking-[0.06em] text-blue-night shadow-lg shadow-blue-night/40 transition duration-200 ease-out hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric motion-reduce:transform-none motion-reduce:transition-none"
+                    >
+                        Clique para ouvir
+                        <span
+                            aria-hidden="true"
+                            class="absolute -bottom-1 right-4 size-2 rotate-45 bg-orange-citric"
+                        ></span>
+                    </button>
                 {/if}
-            </button>
+                <button
+                    type="button"
+                    aria-label={$player.loading ? "Carregando rádio" : $player.playing ? "Pausar rádio" : "Tocar rádio"}
+                    aria-busy={$player.loading}
+                    disabled={$player.loading && !$player.playing}
+                    class={[
+                        "flex size-11 cursor-pointer items-center justify-center rounded-full transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none",
+                        { "bg-orange-amber": !$player.playing },
+                        { "bg-blue-skywave": $player.playing },
+                        { "cursor-wait": $player.loading },
+                    ]}
+                    on:click={toggleAudio}
+                >
+                    {#if $player.loading}
+                        <LoadingSpinner size="sm" tone="dark" label="Carregando rádio" />
+                    {:else}
+                        <img
+                            src={$player.playing ? "/svg/pause.svg" : "/svg/play.svg"}
+                            alt=""
+                            aria-hidden="true"
+                            class="w-4"
+                        />
+                    {/if}
+                </button>
+            </div>
         </div>
     </aside>
 {/if}

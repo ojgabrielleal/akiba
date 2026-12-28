@@ -3,11 +3,6 @@ import { createInertiaApp } from "@inertiajs/svelte";
 import { mount } from "svelte";
 import PageTransitionLoader from "@/lib/components/public/feedback/PageTransitionLoader.svelte";
 import { loadGoogleAdsense } from "@/lib/utils/adsense";
-import { startAutoplay } from "@/lib/stores";
-
-if (!window.location.pathname.startsWith("/panel")) {
-    startAutoplay();
-}
 
 loadGoogleAdsense().catch((error) => {
     console.error("Google AdSense: erro ao carregar o script inicial.", error);

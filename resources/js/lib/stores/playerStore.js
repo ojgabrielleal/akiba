@@ -3,7 +3,26 @@ import { get, writable } from "svelte/store";
 const DEFAULT_VOLUME = 0.1;
 const MIN_PLAY_LOADING_MS = 500;
 const AUTOPLAY_RETRY_MS = 2500;
+const AUTOPLAY_PREF_KEY = "akiba:player:autoplay";
 const AUTOPLAY_INTERACTION_EVENTS = ["pointerdown", "touchstart", "keydown", "click"];
+
+const hasAutoplayPreference = () => {
+    if (typeof window === "undefined") return false;
+
+    try {
+        return window.localStorage.getItem(AUTOPLAY_PREF_KEY) === "1";
+    } catch {
+        return false;
+    }
+};
+
+const setAutoplayPreference = (enabled) => {
+    if (typeof window === "undefined") return;
+
+    try {
+        window.localStorage.setItem(AUTOPLAY_PREF_KEY, enabled ? "1" : "0");
+    } catch {}
+};
 const WAVE_BAR_COUNT = 140;
 const DEFAULT_WAVE_LEVELS = Array.from({ length: WAVE_BAR_COUNT }, () => 0.2);
 const MIN_WAVE_LEVEL = 0.02;
@@ -258,18 +277,10 @@ const getAudio = () => {
     if (typeof Audio === "undefined") return null;
 
     if (!audio) {
-        const existingAudio = typeof document !== "undefined"
-            ? document.getElementById("akiba-radio-audio")
-            : null;
-
-        if (existingAudio instanceof HTMLAudioElement) {
-            audio = existingAudio;
-        } else {
-            audio = new Audio();
-            audio.crossOrigin = "anonymous";
-            audio.src = resolveStreamUrl();
-            audio.preload = "auto";
-        }
+        audio = new Audio();
+        audio.crossOrigin = "anonymous";
+        audio.src = resolveStreamUrl();
+        audio.preload = "none";
     }
 
     if (audio && !listenersAttached) {
@@ -280,12 +291,7 @@ const getAudio = () => {
         listenersAttached = true;
 
         audio.volume = DEFAULT_VOLUME;
-        const alreadyPlaying = !audio.paused && !audio.ended && audio.readyState >= 2;
-        player.update((state) => ({
-            ...state,
-            volume: DEFAULT_VOLUME,
-            playing: alreadyPlaying ? true : state.playing,
-        }));
+        player.update((state) => ({ ...state, volume: DEFAULT_VOLUME }));
     }
 
     return audio;
@@ -349,6 +355,7 @@ export const playAudio = async ({ silent = false } = {}) => {
     if (!element) return;
 
     if (!silent) {
+        setAutoplayPreference(true);
         setVolume(DEFAULT_VOLUME);
         startPlayLoading();
     }
@@ -382,6 +389,7 @@ export const playAudio = async ({ silent = false } = {}) => {
 };
 
 export const pauseAudio = () => {
+    setAutoplayPreference(false);
     stopAutoplay();
     getAudio()?.pause();
 };
@@ -433,25 +441,7 @@ function handleAutoplayInteraction() {
     retryAutoplay();
 }
 
-export const startAutoplay = () => {
-    if (typeof window === "undefined" || get(player).playing) {
-        return stopAutoplay;
-    }
-
-    stopAutoplay();
-    autoplayEnabled = true;
-    retryAutoplay();
-    autoplayRetryInterval = setInterval(retryAutoplay, AUTOPLAY_RETRY_MS);
-
-    AUTOPLAY_INTERACTION_EVENTS.forEach((eventName) => {
-        window.addEventListener(eventName, handleAutoplayInteraction, {
-            capture: true,
-            passive: true,
-        });
-    });
-
-    return stopAutoplay;
-};
+export const startAutoplay = () => stopAutoplay;
 
 export const destroyPlayer = () => {
     stopAutoplay();
