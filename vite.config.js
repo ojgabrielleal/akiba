@@ -68,10 +68,6 @@ export default defineConfig(() => {
                         if (id.includes('node_modules')) {
                             return 'vendor';
                         }
-
-                        if (id.includes('/resources/js/pages/private/')) {
-                            return 'private-pages';
-                        }
                     }
                 }
             }

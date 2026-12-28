@@ -1,0 +1,1 @@
+const u=(e,r={})=>{const{useValidity:t=!0}=r;return t&&e.is_valid?"bg-purple-mystic":{draft:"bg-green-mint",revision:"bg-orange-amber",published:"bg-blue-cerulean"}[e.status]??"bg-blue-cerulean"};export{u as r};
