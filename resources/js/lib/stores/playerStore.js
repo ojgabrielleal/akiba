@@ -298,6 +298,8 @@ const handlePause = () => {
 };
 
 const handleWaiting = () => {
+    if (!audio || audio.paused) return;
+
     player.update((state) => ({ ...state, loading: true }));
 };
 

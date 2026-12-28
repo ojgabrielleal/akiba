@@ -5,7 +5,7 @@ import PageTransitionLoader from "@/lib/components/public/feedback/PageTransitio
 import { loadGoogleAdsense } from "@/lib/utils/adsense";
 import { startAutoplay } from "@/lib/stores";
 
-if (!window.location.pathname.startsWith("/painel") && !window.location.pathname.startsWith("/admin")) {
+if (!window.location.pathname.startsWith("/panel")) {
     startAutoplay();
 }
 

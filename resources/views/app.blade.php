@@ -40,7 +40,7 @@
     ])
 </head>
 <body>
-    @if (config('services.stream.url') && !request()->is('painel*', 'admin*'))
+    @if (config('services.stream.url') && !request()->is('panel', 'panel/*'))
         <audio
             id="akiba-radio-audio"
             src="{{ config('services.stream.url') }}"
