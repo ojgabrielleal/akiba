@@ -248,13 +248,19 @@ const startFallbackWave = () => {
     }
 };
 
+const resolveStreamUrl = () => {
+    if (typeof document === "undefined") return "/api/stream";
+
+    return document.querySelector('meta[name="stream-url"]')?.getAttribute("content") || "/api/stream";
+};
+
 const getAudio = () => {
     if (typeof Audio === "undefined") return null;
 
     if (!audio) {
         audio = new Audio();
         audio.crossOrigin = "anonymous";
-        audio.src = "/api/stream";
+        audio.src = resolveStreamUrl();
         audio.preload = "none";
     }
 

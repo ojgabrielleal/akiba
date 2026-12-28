@@ -9,6 +9,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Rede Akiba">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    @if (config('services.stream.url'))
+        <meta name="stream-url" content="{{ config('services.stream.url') }}">
+        @php
+            $streamParts = parse_url(config('services.stream.url'));
+            $streamOrigin = ($streamParts['scheme'] ?? '') && ($streamParts['host'] ?? '')
+                ? $streamParts['scheme'] . '://' . $streamParts['host'] . (isset($streamParts['port']) ? ':' . $streamParts['port'] : '')
+                : null;
+        @endphp
+        @if ($streamOrigin)
+            <link rel="preconnect" href="{{ $streamOrigin }}" crossorigin>
+        @endif
+    @endif
     <link rel="manifest" href="/manifest.json?v=8">
     <link rel="apple-touch-icon" href="/img/pwa/icon-256.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
