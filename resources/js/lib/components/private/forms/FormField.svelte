@@ -11,7 +11,7 @@
 
     const variants = {
         default: "text-md text-gray-700",
-        editorial: "text-lg font-extrabold uppercase italic text-orange-amber",
+        editorial: "text-lg font-extrabold uppercase italic text-orange-morning",
         metadata: "font-extrabold uppercase italic text-blue-skywave",
         "metadata-indented": "ml-3 font-extrabold uppercase italic text-blue-skywave",
         modal: "font-bold text-suspense-aurora",

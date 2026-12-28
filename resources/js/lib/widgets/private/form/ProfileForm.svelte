@@ -210,7 +210,7 @@
                     </p>
                 </div>
 
-                <div class="flex min-w-0 flex-col">
+                <div class="flex min-w-0 flex-col xl:-mt-10">
                     <div class="mb-6">
                         <p class="font-noto-sans text-xs font-extrabold uppercase tracking-[0.2em] text-orange-morning">
                             Perfil da equipe
@@ -255,12 +255,13 @@
                             />
                         </FormField>
                         <FormField for="gender-male" label="Gênero" labelVariant="editorial" spacing="none" error={$form.errors.gender}>
-                            <div class="flex h-12 items-center gap-6 rounded-md bg-suspense-aurora px-4">
+                            <div class="flex h-12 items-center gap-6 px-1 text-suspense-aurora">
                                 <RadioInput
                                     id="gender-male"
                                     name="gender"
                                     value="male"
                                     label="Masculino"
+                                    labelClass="text-suspense-aurora"
                                     bind:group={$form.gender}
                                     error={$form.errors.gender}
                                     required
@@ -270,6 +271,7 @@
                                     name="gender"
                                     value="female"
                                     label="Feminino"
+                                    labelClass="text-suspense-aurora"
                                     bind:group={$form.gender}
                                     error={$form.errors.gender}
                                     required

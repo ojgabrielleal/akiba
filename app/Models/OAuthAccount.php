@@ -18,6 +18,7 @@ class OAuthAccount extends Model
         'provider',
         'provider_user_id',
         'username',
+        'email',
         'nickname',
         'address',
         'avatar',

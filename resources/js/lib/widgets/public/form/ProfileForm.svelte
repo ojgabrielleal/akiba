@@ -182,7 +182,7 @@
             preserveScroll: false,
             onSuccess: () => {
                 close();
-                router.reload({ only: ["oauth"] });
+                router.visit("/");
             },
         });
     };

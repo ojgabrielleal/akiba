@@ -141,7 +141,7 @@
                                 aria-label={blocked ? `${account.name} já está bloqueado nos módulos selecionados` : `Bloquear ${account.name}`}
                                 on:click={() => blockRequester(account)}
                             >
-                                <img src={resolvePlaceholderImage(account.avatar, "avatar")} alt="" aria-hidden="true" class="size-11 shrink-0 rounded-full border-2 border-orange-citric/60 object-cover object-top" loading="lazy" />
+                                <img src={resolvePlaceholderImage(account.avatar, "avatar")} alt="" aria-hidden="true" class="size-11 shrink-0 rounded-full border-2 border-neutral-gray bg-suspense-aurora object-cover object-top scale-125 shadow-md shadow-blue-night/30" loading="lazy" />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-black uppercase italic">{account.name}</span>
                                     <span class="block text-xs font-semibold text-blue-marinho/55">{blocked ? "Já bloqueado" : ({ discord: "Discord", google: "Google" }[account.provider] ?? account.provider)}</span>
@@ -172,7 +172,7 @@
                 <ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {#each filteredRequesters as requester (requester.id)}
                         <li class="flex min-w-0 items-center gap-3 rounded-md border border-blue-skywave/15 bg-blue-ocean p-3 shadow-sm">
-                            <img src={resolvePlaceholderImage(requester.avatar, "avatar")} alt="" aria-hidden="true" class="size-12 shrink-0 rounded-full border-2 border-orange-citric/70 object-cover object-top" loading="lazy" />
+                            <img src={resolvePlaceholderImage(requester.avatar, "avatar")} alt="" aria-hidden="true" class="size-12 shrink-0 rounded-full border-2 border-neutral-gray bg-suspense-aurora object-cover object-top scale-125 shadow-md shadow-blue-night/30" loading="lazy" />
                             <div class="min-w-0 flex-1 font-noto-sans">
                                 <p class="truncate text-sm font-black uppercase italic text-suspense-aurora" title={requester.name}>{requester.name}</p>
                                 <p class="mt-0.5 text-xs font-black uppercase text-orange-morning">{requester.module_label}</p>

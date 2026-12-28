@@ -30,6 +30,8 @@
     let mobilenavbar = false;
     let chatMenuOpen = false;
     let chatMenuEl;
+    let loginMenuOpen = false;
+    let loginMenuEl;
     let notifications = [];
     let notificationPanelOpen = false;
     let notificationPermission = "unsupported";
@@ -56,6 +58,14 @@
     $: currentUrl = $page.url ?? "/";
     $: loginRedirect = `/entrar?reason=default&redirect=${encodeURIComponent(currentUrl)}`;
 
+    const loginProviders = [
+        { name: "google", label: "Google", icon: "/svg/google.svg" },
+        { name: "discord", label: "Discord", icon: "/svg/discord.svg" },
+    ];
+
+    const loginProviderHref = (provider) =>
+        `/oauth/${provider.name}/redirect?redirect=${encodeURIComponent(currentUrl)}`;
+
     const closeMobileNavbar = () => {
         mobilenavbar = false;
     };
@@ -77,15 +87,42 @@
         chatMenuOpen = false;
     };
 
+    const closeLoginMenu = () => {
+        loginMenuOpen = false;
+    };
+
+    const toggleLoginMenu = () => {
+        closeChatMenu();
+        closeMobileNavbar();
+        closeNotificationPanel();
+        const next = !loginMenuOpen;
+        if (next) {
+            window.dispatchEvent(new CustomEvent("akiba:login-menu:open", { detail: { source: loginMenuEl } }));
+        }
+        loginMenuOpen = next;
+    };
+
+    const handleOtherLoginMenuOpen = (event) => {
+        if (loginMenuOpen && event.detail?.source !== loginMenuEl) {
+            closeLoginMenu();
+        }
+    };
+
     const handleChatOutsideClick = (event) => {
         if (chatMenuOpen && chatMenuEl && !chatMenuEl.contains(event.target)) {
             closeChatMenu();
+        }
+        if (loginMenuOpen && loginMenuEl && !loginMenuEl.contains(event.target)) {
+            closeLoginMenu();
         }
     };
 
     const handleChatKeydown = (event) => {
         if (chatMenuOpen && event.key === "Escape") {
             closeChatMenu();
+        }
+        if (loginMenuOpen && event.key === "Escape") {
+            closeLoginMenu();
         }
     };
 
@@ -296,7 +333,7 @@
 
 </script>
 
-<svelte:window on:click={handleChatOutsideClick} on:keydown={handleChatKeydown} />
+<svelte:window on:click={handleChatOutsideClick} on:keydown={handleChatKeydown} on:akiba:login-menu:open={handleOtherLoginMenuOpen} />
 
 <nav aria-label="Navegação principal">
     <div class="container-page flex items-center justify-between gap-4 pt-10 pb-6 md:pb-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:pb-8">
@@ -323,7 +360,7 @@
                         href={item.address}
                         aria-label={item.name}
                         class={[
-                            "group/item relative flex items-center gap-1 whitespace-nowrap font-noto-sans text-xs font-extrabold uppercase italic transition-colors hover:text-orange-amber",
+                            "group/item relative flex items-center gap-1 whitespace-nowrap font-noto-sans text-[11.5px] font-extrabold uppercase italic transition-colors hover:text-orange-amber",
                             active ? "text-orange-amber" : "text-neutral-gray",
                         ]}
                     >
@@ -407,24 +444,54 @@
                 </div>
             {/if}
             <div bind:this={chatMenuEl} class="relative">
-                <button
-                    type="button"
-                    on:click|stopPropagation={toggleChat}
-                    aria-label="Abrir chat"
-                    aria-expanded={oauth?.is_member ? chatMenuOpen : undefined}
-                    aria-haspopup={oauth?.is_member ? "menu" : undefined}
-                    class={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-orange-citric px-3 font-noto-sans text-xs font-extrabold uppercase italic text-blue-night focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.buttonInteractive}`}
-                >
-                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                    <span>Chat</span>
-                </button>
+                {#if oauth?.is_member}
+                    <button
+                        type="button"
+                        on:click|stopPropagation={toggleChat}
+                        aria-label="Abrir chat"
+                        aria-expanded={chatMenuOpen}
+                        aria-haspopup="menu"
+                        class={`relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-transparent text-neutral-gray transition hover:text-orange-citric hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.iconButtonInteractive}`}
+                    >
+                        <svg class="public-navbar-utility-icon size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <span class="absolute right-1 top-1 flex size-2" aria-hidden="true">
+                            <span class="absolute inline-flex h-full w-full rounded-full bg-orange-morning opacity-75 motion-safe:animate-ping"></span>
+                            <span class="relative inline-flex size-2 rounded-full bg-orange-morning ring-2 ring-blue-night"></span>
+                        </span>
+                    </button>
+                    {#if !chatMenuOpen}
+                        <div
+                            transition:fade={{ duration: 120 }}
+                            class="pointer-events-none absolute right-0 top-full z-[140] mt-2.5 flex items-center gap-2 whitespace-nowrap rounded-xl border border-orange-morning/40 bg-blue-night px-3.5 py-2 font-noto-sans text-xs font-bold text-suspense-aurora [[data-public-theme=light]_&]:border-orange-amber/40"
+                            aria-hidden="true"
+                        >
+                            <span class="absolute -top-1.5 right-3 size-2.5 rotate-45 border-l border-t border-orange-morning/40 bg-blue-night [[data-public-theme=light]_&]:border-orange-amber/40"></span>
+                            <span class="rounded bg-orange-amber px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white [[data-public-theme=light]_&]:bg-orange-amber [[data-public-theme=light]_&]:text-white motion-safe:animate-pulse">
+                                Beta
+                            </span>
+                            <span>Experimente o chat integrado</span>
+                        </div>
+                    {/if}
+                {:else}
+                    <Tooltip position="bottom">
+                        <button
+                            type="button"
+                            on:click|stopPropagation={toggleChat}
+                            aria-label="Abrir Discord"
+                            class={`relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-transparent text-neutral-gray transition hover:text-orange-citric hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.iconButtonInteractive}`}
+                        >
+                            <MaskIcon icon="/svg/discord.svg" class="public-navbar-utility-icon size-4 shrink-0 text-neutral-gray" />
+                        </button>
+                        <span slot="content">Discord</span>
+                    </Tooltip>
+                {/if}
                 {#if oauth?.is_member && chatMenuOpen}
                     <div
                         role="menu"
                         transition:fade={{ duration: 120 }}
-                        class="absolute right-0 top-11 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                        class="absolute right-0 top-11 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5"
                     >
                         <button
                             type="button"
@@ -435,9 +502,9 @@
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                             </svg>
-                            <span>Chat da Akiba</span>
-                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning transition group-hover:bg-blue-night group-hover:text-orange-citric">
-                                Protótipo
+                            <span>Chat integrado</span>
+                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-amber px-1.5 py-0.5 text-[9px] font-black uppercase text-white transition group-hover:bg-blue-night group-hover:text-orange-citric">
+                                Beta
                             </span>
                         </button>
                         <button
@@ -451,7 +518,7 @@
                                 <polyline points="15 3 21 3 21 9" />
                                 <line x1="10" x2="21" y1="14" y2="3" />
                             </svg>
-                            <span>Discord Akiba</span>
+                            <span>Discord</span>
                         </button>
                     </div>
                 {/if}
@@ -461,7 +528,7 @@
                     <button
                         type="button"
                         aria-label={`Editar perfil de ${nickname}`}
-                        class="public-navbar-avatar ml-1 flex size-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray/35 bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-amber"
+                        class="public-navbar-avatar ml-1 flex size-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-gray [[data-public-theme=light]_&]:bg-neutral-light"
                         on:click={requestProfile}
                     >
                         <img
@@ -474,7 +541,7 @@
                 </Tooltip>
             {:else if oauth?.authenticated}
                 <div
-                    class="public-navbar-avatar ml-1 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray/35 bg-transparent"
+                    class="public-navbar-avatar ml-1 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light"
                     aria-label={nickname}
                 >
                     <img
@@ -484,24 +551,44 @@
                     />
                 </div>
             {:else}
-                <Tooltip position="bottom">
-                    <Link
-                        href={loginRedirect}
+                <div bind:this={loginMenuEl} class="relative ml-1 shrink-0">
+                    <button
+                        type="button"
                         aria-label="Entrar"
-                        class="public-navbar-avatar ml-1 flex size-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray/35 bg-transparent transition hover:border-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric"
-                        on:click={prepareLoginNavigation}
+                        aria-expanded={loginMenuOpen}
+                        aria-haspopup="menu"
+                        on:click|stopPropagation={toggleLoginMenu}
+                        class="public-navbar-avatar flex size-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white/5 text-suspense-aurora/75 transition hover:border-orange-citric hover:text-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric"
                     >
-                        <img
-                            src="/img/placeholders/avatar-guest.png"
-                            alt="Entrar"
-                            class="h-full w-full scale-125 object-cover object-top"
-                        />
-                    </Link>
-                    <span slot="content">Entrar</span>
-                </Tooltip>
+                        <MaskIcon icon="/svg/profile.svg" class="size-5 shrink-0" />
+                    </button>
+                    {#if loginMenuOpen}
+                        <div
+                            role="menu"
+                            transition:fade={{ duration: 120 }}
+                            class="absolute right-0 top-13 z-[150] min-w-44 rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                        >
+                            <span aria-hidden="true" class="absolute -top-1.5 right-4 size-3 rotate-45 border-l border-t border-white/15 bg-blue-night"></span>
+                            <p class="px-2.5 pb-1.5 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-suspense-aurora/50">
+                                Entrar com
+                            </p>
+                            {#each loginProviders as provider}
+                                <a
+                                    href={loginProviderHref(provider)}
+                                    role="menuitem"
+                                    on:click={closeLoginMenu}
+                                    class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-suspense-aurora/85 transition hover:bg-orange-citric hover:text-blue-night"
+                                >
+                                    <MaskIcon icon={provider.icon} class="size-4 shrink-0" />
+                                    <span>{provider.label}</span>
+                                </a>
+                            {/each}
+                        </div>
+                    {/if}
+                </div>
             {/if}
             <ThemeSwitcher
-                class="-ml-1"
+                variant="pill"
                 {themes}
                 {selectedTheme}
                 onSelect={selectTheme}
@@ -512,7 +599,7 @@
                 <button
                     type="button"
                     on:click|stopPropagation={toggleChat}
-                    aria-label="Abrir ou fechar chat da Akiba"
+                    aria-label="Abrir ou fechar chat integrado"
                     aria-expanded={oauth?.is_member ? chatMenuOpen : undefined}
                     aria-haspopup={oauth?.is_member ? "menu" : undefined}
                     class={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-transparent text-white transition hover:text-orange-citric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric ${publicAnimations.iconButtonInteractive}`}
@@ -525,7 +612,7 @@
                     <div
                         role="menu"
                         transition:fade={{ duration: 120 }}
-                        class="absolute right-0 top-11 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                        class="absolute right-0 top-11 z-[150] min-w-56 overflow-hidden rounded-xl border border-white/15 bg-blue-night p-1.5"
                     >
                         <button
                             type="button"
@@ -536,9 +623,9 @@
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                             </svg>
-                            <span>Chat da Akiba</span>
-                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-morning/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-orange-morning transition group-hover:bg-blue-night group-hover:text-orange-citric">
-                                Protótipo
+                            <span>Chat integrado</span>
+                            <span class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-orange-amber px-1.5 py-0.5 text-[9px] font-black uppercase text-white transition group-hover:bg-blue-night group-hover:text-orange-citric">
+                                Beta
                             </span>
                         </button>
                         <button
@@ -552,7 +639,7 @@
                                 <polyline points="15 3 21 3 21 9" />
                                 <line x1="10" x2="21" y1="14" y2="3" />
                             </svg>
-                            <span>Discord Akiba</span>
+                            <span>Discord</span>
                         </button>
                     </div>
                 {/if}
@@ -666,7 +753,7 @@
                                     class="flex min-w-0 items-center gap-2 text-left"
                                     on:click={requestProfile}
                                 >
-                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray/35 bg-transparent shadow">
+                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
                                         <img
                                             src={avatar}
                                             alt={nickname}
@@ -679,7 +766,7 @@
                                 </button>
                             {:else if oauth?.authenticated}
                                 <div class="flex min-w-0 items-center gap-2 text-left">
-                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray/35 bg-transparent shadow">
+                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
                                         <img
                                             src={avatar}
                                             alt={nickname}

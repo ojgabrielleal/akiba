@@ -234,7 +234,7 @@
             <ul class="grid gap-4 font-noto-sans">
                 {#each viewers as viewer}
                     <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 border-b border-blue-night/10 pb-2 last:border-b-0 last:pb-0">
-                        <img src={resolvePlaceholderImage(viewer.avatar, "avatar")} alt="" aria-hidden="true" class="size-10 rounded-full border-2 border-blue-night/15 object-cover object-top" loading="lazy" />
+                        <img src={resolvePlaceholderImage(viewer.avatar, "avatar")} alt="" aria-hidden="true" class="size-10 rounded-full border-2 border-neutral-gray bg-suspense-aurora object-cover object-top scale-125 shadow-md shadow-blue-night/30" loading="lazy" />
                         <div class="min-w-0">
                             <p class="truncate text-sm font-black uppercase italic leading-tight text-blue-night">{viewer.name}</p>
                             <p class="mt-1 text-xs font-bold uppercase italic text-blue-night">Visualizou: <span class="text-orange-amber">{viewer.views}x</span></p>

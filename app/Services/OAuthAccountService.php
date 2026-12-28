@@ -36,6 +36,7 @@ class OAuthAccountService
 
             $attributes = [
                 'username' => $this->username($provider, $providerUser),
+                'email' => $providerUser->getEmail(),
                 'avatar' => $providerUser->getAvatar(),
             ];
 

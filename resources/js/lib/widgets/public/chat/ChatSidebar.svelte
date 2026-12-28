@@ -350,7 +350,7 @@
 {#if open}
     <aside
         transition:fly={{ x: 340, duration: 220 }}
-        aria-label="Chat da Akiba"
+        aria-label="Chat integrado"
         class={[
             "fixed top-0 right-0 z-[200] flex w-full flex-col border-l border-white/10 bg-blue-night text-suspense-aurora shadow-[-14px_0_40px_rgba(0,0,0,0.5)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none sm:w-96 lg:w-[400px]",
             playerBarVisible ? "bottom-0 sm:bottom-[5.25rem]" : "bottom-0",
@@ -684,6 +684,11 @@
             {#if errorMessage}
                 <p class="mt-2 text-xs font-semibold text-orange-morning">{errorMessage}</p>
             {/if}
+
+            <p class="mt-3 rounded-lg border border-orange-morning/40 bg-orange-morning/10 px-3 py-2 text-left text-xs font-semibold leading-relaxed text-orange-morning">
+                <strong class="block uppercase tracking-wider">ATENÇÃO:</strong>
+                Chat em fase de protótipo e testes. Por favor, não divulgue.
+            </p>
         </footer>
     </aside>
 {/if}

@@ -19,6 +19,7 @@ use App\Http\Controllers\Public\PodcastController;
 use App\Http\Controllers\Public\PostShortLinkController;
 use App\Http\Controllers\Public\PostSocialImageController;
 use App\Http\Controllers\Public\PresenceController;
+use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\PushNotificationController;
 use App\Http\Controllers\Public\RadioController;
 use App\Http\Controllers\Public\ReadController;
@@ -114,6 +115,9 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
 
     Route::get('/entrar', [AuthController::class, 'render'])
         ->name('auth.continue');
+
+    Route::get('/perfil', [ProfileController::class, 'render'])
+        ->name('profile');
 
     Route::get('/contato', [ContactController::class, 'render'])
         ->name('contact');

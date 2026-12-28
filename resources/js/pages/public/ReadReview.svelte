@@ -147,7 +147,7 @@
                                     <div class="col-start-1 row-start-1" in:fade={{ duration: 160 }} out:fade={{ duration: 90 }}>
                                         {#if selectedReview}
                                         <aside class="mt-4 flex items-center gap-3.5 rounded-md border border-blue-skywave/25 bg-blue-ocean/45 px-4 py-3 font-noto-sans [[data-public-theme=light]_&]:border-blue-night/10 [[data-public-theme=light]_&]:bg-neutral-light">
-                                            <div class="size-14 shrink-0 overflow-hidden rounded-full bg-blue-night">
+                                            <div class="size-14 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
                                                 <img
                                                     src={resolvePlaceholderImage(selectedReview.author?.avatar, "avatar", selectedReview.author?.gender)}
                                                     alt=""

@@ -11,7 +11,7 @@
         OAuthAction,
         startPublicSiteRefreshWatcher,
     } from "@/lib/utils";
-    import { ChatSidebar, Footer, Navbar, PlayerBar, ProfileForm } from "@/lib/widgets/public";
+    import { ChatSidebar, Footer, Navbar, PlayerBar } from "@/lib/widgets/public";
 
     export let flash = null;
     export let oauth = {};
@@ -22,7 +22,6 @@
     export let publicSiteVersion = null;
     export let newBadges = [];
 
-    let profileModalRef;
     let badgeModalRef;
     let activeBadgeIndex = 0;
     let acknowledgingBadge = false;
@@ -51,7 +50,7 @@
     const openProfile = () => {
         if (!canOpenProfile) return;
 
-        profileModalRef?.open();
+        router.visit("/perfil");
     };
 
     const registerPresence = () => {
@@ -168,19 +167,6 @@
     <PlayerBar {onair} {stream} {pageUrl} {oauth} />
     <ChatSidebar {oauth} />
 </div>
-{#if canOpenProfile}
-    <Modal
-        bind:this={profileModalRef}
-        label={`Perfil de ${nickname}`}
-        size="lg"
-    >
-        <ProfileForm
-            {profile}
-            internal={oauth?.is_member}
-            close={() => profileModalRef.close()}
-        />
-    </Modal>
-{/if}
 <Modal
     bind:this={badgeModalRef}
     title="Novo emblema desbloqueado!"

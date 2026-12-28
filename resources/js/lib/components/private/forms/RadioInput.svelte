@@ -3,6 +3,7 @@
     export { className as class };
     export let id;
     export let label;
+    export let labelClass = "text-gray-700";
     export let value;
     export let group = null;
     export let error = null;
@@ -13,7 +14,7 @@
         className,
     ];
 
-    const labelClasses = "cursor-pointer font-noto-sans text-md text-gray-700";
+    $: labelClasses = ["cursor-pointer font-noto-sans text-md", labelClass];
 </script>
 
 <div class="flex items-center gap-2">
