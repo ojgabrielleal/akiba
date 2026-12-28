@@ -263,7 +263,7 @@
                     {playerData.host.nickname}
                 </div>
                 <div class={["mt-[0.4rem] w-24 rounded-xl float-end text-center text-sm font-noto-sans font-extrabold italic uppercase", themeClass("text", "suspense-aurora", { fixed: true }),
-                    { "bg-neutral-gray": playerData.execution_mode === "auto_dj" || playerData.execution_mode === "playlist" },
+                    { "bg-zinc-600": playerData.execution_mode === "auto_dj" || playerData.execution_mode === "playlist" },
                     { "bg-green-mint": playerData.execution_mode === "live" },
                     { "bg-orange-amber": playerData.execution_mode === "scheduled" },
                 ]}>

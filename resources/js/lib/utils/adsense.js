@@ -47,7 +47,13 @@ export const loadGoogleAdsense = (adClient = defaultAdClient) => {
             script.async = true;
             script.crossOrigin = "anonymous";
             script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adClient)}`;
-            document.head.appendChild(script);
+
+            const inject = () => document.head.appendChild(script);
+            if (typeof document.readyState === "string" && document.readyState !== "complete") {
+                window.addEventListener("load", inject, { once: true });
+            } else {
+                inject();
+            }
         }
     }).catch((error) => {
         adsenseScriptPromise = null;

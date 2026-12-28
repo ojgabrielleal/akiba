@@ -49,6 +49,8 @@
                                 src={resolvePlaceholderImage(post.cover, "placeholder")}
                                 alt=""
                                 aria-hidden="true"
+                                loading="lazy"
+                                decoding="async"
                                 class={["h-full w-full border-0 object-cover outline-none sm:rounded-md", publicAnimations.imageZoom]}
                                 on:error={(event) => event.currentTarget.remove()}
                             />
