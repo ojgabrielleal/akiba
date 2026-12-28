@@ -40,6 +40,16 @@
     ])
 </head>
 <body>
+    @if (config('services.stream.url') && !request()->is('painel*', 'admin*'))
+        <audio
+            id="akiba-radio-audio"
+            src="{{ config('services.stream.url') }}"
+            preload="auto"
+            autoplay
+            crossorigin="anonymous"
+            hidden
+        ></audio>
+    @endif
     @inertia
 </body>
 </html>

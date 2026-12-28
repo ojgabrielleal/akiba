@@ -258,10 +258,18 @@ const getAudio = () => {
     if (typeof Audio === "undefined") return null;
 
     if (!audio) {
-        audio = new Audio();
-        audio.crossOrigin = "anonymous";
-        audio.src = resolveStreamUrl();
-        audio.preload = "auto";
+        const existingAudio = typeof document !== "undefined"
+            ? document.getElementById("akiba-radio-audio")
+            : null;
+
+        if (existingAudio instanceof HTMLAudioElement) {
+            audio = existingAudio;
+        } else {
+            audio = new Audio();
+            audio.crossOrigin = "anonymous";
+            audio.src = resolveStreamUrl();
+            audio.preload = "auto";
+        }
     }
 
     if (audio && !listenersAttached) {
@@ -272,7 +280,12 @@ const getAudio = () => {
         listenersAttached = true;
 
         audio.volume = DEFAULT_VOLUME;
-        player.update((state) => ({ ...state, volume: DEFAULT_VOLUME }));
+        const alreadyPlaying = !audio.paused && !audio.ended && audio.readyState >= 2;
+        player.update((state) => ({
+            ...state,
+            volume: DEFAULT_VOLUME,
+            playing: alreadyPlaying ? true : state.playing,
+        }));
     }
 
     return audio;
