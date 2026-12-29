@@ -19,7 +19,7 @@ class ProfileService
     {
         return DB::transaction(function () use ($user, $data, $avatar) {
             $user->fill([
-                'avatar' => $this->image->store('users', $avatar, $user->avatar),
+                'avatar' => $this->image->store('users', $avatar, $user->avatar, maxWidth: 480),
                 'is_virtual' => $data['is_virtual'] ?? $user->is_virtual,
                 'name' => $data['name'],
                 'nickname' => $data['nickname'],
@@ -103,7 +103,7 @@ class ProfileService
     {
         return DB::transaction(function () use ($user, $data, $avatar) {
             $user->fill([
-                'avatar' => $this->image->store('users', $avatar, $user->avatar),
+                'avatar' => $this->image->store('users', $avatar, $user->avatar, maxWidth: 480),
                 'nickname' => $data['nickname'],
                 'birth_date' => $data['birth_date'],
                 'city' => $data['city'],
@@ -124,7 +124,7 @@ class ProfileService
     {
         return DB::transaction(function () use ($user, $data,) {
             $user->fill([
-                'avatar' => $this->image->store('users', $data['avatar'], $user->avatar),
+                'avatar' => $this->image->store('users', $data['avatar'], $user->avatar, maxWidth: 480),
                 'is_virtual' => $data['is_virtual'],
                 'name' => $data['name'],
                 'nickname' => $data['nickname'],

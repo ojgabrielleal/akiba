@@ -12,8 +12,12 @@ class ImageProcess
 {
     private const DISK = 'public';
 
-    public function store(string $folder, ?UploadedFile $image, ?string $oldImage = null): string
-    {
+    public function store(
+        string $folder,
+        ?UploadedFile $image,
+        ?string $oldImage = null,
+        int $maxWidth = 1200,
+    ): string {
         if (! $image) {
             return $oldImage ?? '';
         }
@@ -26,7 +30,7 @@ class ImageProcess
 
         $manager = new ImageManager(new Driver());
         $imageContent = $manager->read($image)
-            ->scaleDown(width: 1200)
+            ->scaleDown(width: $maxWidth)
             ->toWebp(78);
 
         $name = (string) Str::uuid() . '.' . 'webp';
