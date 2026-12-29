@@ -57,10 +57,8 @@
     <aside
         bind:clientHeight={consentHeight}
         class={[
-            "cookie-notice fixed inset-x-4 z-140 mx-auto max-w-2xl font-noto-sans text-suspense-aurora transition-[bottom] duration-300 ease-out motion-reduce:transition-none",
-            playerBarVisible
-                ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
-                : "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+            "cookie-notice fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-140 mx-auto max-w-2xl font-noto-sans text-suspense-aurora transition-transform duration-300 ease-out motion-reduce:transition-none",
+            playerBarVisible && "-translate-y-18",
         ]}
         data-public-theme-scope={publicThemeEnabled ? "" : null}
         data-public-theme={publicThemeEnabled ? selectedTheme : null}

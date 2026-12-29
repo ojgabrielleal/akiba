@@ -142,11 +142,6 @@
                     <LatestPollCard {poll} {oauth} />
                 </Section>
             {/if}
-            <svelte:fragment slot="fallback">
-                <Section title="A Akiba pergunta" styles="container-page mb-10">
-                    <div class="h-40 animate-pulse rounded-md bg-blue-ocean/45" aria-hidden="true"></div>
-                </Section>
-            </svelte:fragment>
         </Deferred>
         <div
             class={["home-featured-reviews-background pt-px", hasFeaturedPosts && "has-featured-posts"]}
