@@ -441,7 +441,25 @@ function handleAutoplayInteraction() {
     retryAutoplay();
 }
 
-export const startAutoplay = () => stopAutoplay;
+export const startAutoplay = () => {
+    if (typeof window === "undefined" || get(player).playing) {
+        return stopAutoplay;
+    }
+
+    stopAutoplay();
+    autoplayEnabled = true;
+    retryAutoplay();
+    autoplayRetryInterval = setInterval(retryAutoplay, AUTOPLAY_RETRY_MS);
+
+    AUTOPLAY_INTERACTION_EVENTS.forEach((eventName) => {
+        window.addEventListener(eventName, handleAutoplayInteraction, {
+            capture: true,
+            passive: true,
+        });
+    });
+
+    return stopAutoplay;
+};
 
 export const destroyPlayer = () => {
     stopAutoplay();
