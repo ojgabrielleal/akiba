@@ -64,10 +64,6 @@ export default defineConfig(() => {
                         if (id.includes('node_modules/axios') || id.includes('node_modules/js-cookie') || id.includes('node_modules/svelte-hot-french-toast')) {
                             return 'app-utils';
                         }
-
-                        if (id.includes('node_modules')) {
-                            return 'vendor';
-                        }
                     }
                 }
             }

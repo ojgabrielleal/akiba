@@ -9,9 +9,25 @@ if (!window.location.pathname.startsWith("/panel")) {
     startAutoplay();
 }
 
-loadGoogleAdsense().catch((error) => {
-    console.error("Google AdSense: erro ao carregar o script inicial.", error);
-});
+function scheduleAdsenseLoad() {
+    const start = () => {
+        loadGoogleAdsense().catch((error) => {
+            console.error("Google AdSense: erro ao carregar o script inicial.", error);
+        });
+    };
+
+    if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(start, { timeout: 3000 });
+    } else {
+        setTimeout(start, 1500);
+    }
+}
+
+if (document.readyState === "complete") {
+    scheduleAdsenseLoad();
+} else {
+    window.addEventListener("load", scheduleAdsenseLoad, { once: true });
+}
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

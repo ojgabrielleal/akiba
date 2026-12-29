@@ -25,7 +25,10 @@
                         <article class={["overflow-hidden rounded-md bg-orange-amber group-focus-visible:ring-2 group-focus-visible:ring-orange-amber", publicAnimations.cardInteractive]}>
                             <img
                                 src={resolvePlaceholderImage(review.cover, "placeholder")}
-                                alt={review.title}
+                                alt=""
+                                aria-hidden="true"
+                                loading="lazy"
+                                decoding="async"
                                 class={["aspect-[3/2] w-full bg-neutral-gray object-cover", publicAnimations.imageZoom]}
                             />
                             <div class="px-2 py-2">

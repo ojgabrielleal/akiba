@@ -4,15 +4,15 @@ Rede Akiba is a Brazilian otaku media site covering anime, manga, dorama, podcas
 
 ## Site
 
-- Home: https://akiba.com.br/
-- News: https://akiba.com.br/news
-- Columns: https://akiba.com.br/colunas
-- Podcasts: https://akiba.com.br/podcasts
-- Radio: https://akiba.com.br/radio
-- Media and community interactions: https://akiba.com.br/midias
-- Team: https://akiba.com.br/equipe
-- Search: https://akiba.com.br/buscar
-- Contact: https://akiba.com.br/contato
+- [Home](https://akiba.com.br/): Página inicial da Rede Akiba
+- [News](https://akiba.com.br/news): Notícias sobre anime, mangá, dorama e cultura pop japonesa
+- [Columns](https://akiba.com.br/colunas): Colunas e artigos editoriais
+- [Podcasts](https://akiba.com.br/podcasts): Episódios e programas em áudio
+- [Radio](https://akiba.com.br/radio): Programação da rádio ao vivo
+- [Media and community interactions](https://akiba.com.br/midias): Mídias e interações da comunidade
+- [Team](https://akiba.com.br/equipe): Equipe da Rede Akiba
+- [Search](https://akiba.com.br/buscar): Busca no site
+- [Contact](https://akiba.com.br/contato): Contato
 
 ## Content Types
 

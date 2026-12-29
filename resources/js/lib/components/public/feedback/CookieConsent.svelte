@@ -64,7 +64,7 @@
         ]}
         data-public-theme-scope={publicThemeEnabled ? "" : null}
         data-public-theme={publicThemeEnabled ? selectedTheme : null}
-        role="status"
+        aria-live="polite"
         aria-label="Aviso sobre cookies e dados"
     >
         <div class="public-cookie-consent rounded-xl border border-suspense-aurora/10 bg-blue-night/95 shadow-lg shadow-blue-night/20 backdrop-blur-md [[data-public-theme=light]_&]:border-[#000014]/10 [[data-public-theme=light]_&]:bg-white/95">
