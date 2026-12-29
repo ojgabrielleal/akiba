@@ -15,7 +15,7 @@ class OptimizePostImages extends Command
         {--cover-width=1200 : Largura maxima em pixels para capas (cover)}
         {--dry-run : Apenas simula e mostra o que seria movido/redimensionado}';
 
-    protected $description = 'Separa imagens de posts em images/posts/image e images/posts/cover e redimensiona conforme o contexto.';
+    protected $description = 'Separa imagens de posts em images/posts/images e images/posts/covers e redimensiona conforme o contexto.';
 
     public function handle(): int
     {
@@ -54,8 +54,8 @@ class OptimizePostImages extends Command
                     $dirty = false;
 
                     foreach ([
-                        'image' => ['folder' => 'images/posts/image', 'maxWidth' => $imageWidth],
-                        'cover' => ['folder' => 'images/posts/cover', 'maxWidth' => $coverWidth],
+                        'image' => ['folder' => 'images/posts/images', 'maxWidth' => $imageWidth],
+                        'cover' => ['folder' => 'images/posts/covers', 'maxWidth' => $coverWidth],
                     ] as $field => $config) {
                         $currentUrl = $post->{$field};
 
