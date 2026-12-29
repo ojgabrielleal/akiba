@@ -406,7 +406,7 @@
                 </div>
             </div>
             <button type="button"
-                aria-label={$player.loading ? "Carregando rádio" : $player.playing ? "Pausar radio" : "Tocar radio"}
+                aria-label={$player.loading ? "Carregando rádio" : $player.playing ? "Pausar rádio" : "Tocar rádio"}
                 aria-busy={$player.loading}
                 disabled={$player.loading && !$player.playing}
                 class={["cursor-pointer shrink-0 w-14 h-14 rounded-full flex justify-center items-center shadow-lg transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none",

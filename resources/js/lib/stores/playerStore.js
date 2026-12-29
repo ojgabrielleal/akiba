@@ -280,7 +280,7 @@ const getAudio = () => {
         audio = new Audio();
         audio.crossOrigin = "anonymous";
         audio.src = resolveStreamUrl();
-        audio.preload = "auto";
+        audio.preload = "metadata";
     }
 
     if (audio && !listenersAttached) {
