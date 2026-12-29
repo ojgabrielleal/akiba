@@ -22,3 +22,12 @@ export const resolvePlaceholderImage = (image, placeholder = "avatar", gender = 
 
     return image || placeholderImages[placeholder] || placeholderImages.avatar;
 };
+
+export const resolveSongCoverThumbnail = (cover, size = 200) => {
+    const resolved = resolvePlaceholderImage(cover, "placeholder");
+    if (typeof resolved !== "string" || !resolved.includes("mzstatic.com")) {
+        return resolved;
+    }
+
+    return resolved.replace(/\/\d+x\d+bb(?=\.(?:jpg|jpeg|webp|png)(?:$|\?))/i, `/${size}x${size}bb`);
+};

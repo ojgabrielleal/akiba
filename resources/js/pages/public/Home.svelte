@@ -194,7 +194,7 @@
         </Deferred>
         <div
             class="home-podcasts-background pt-5"
-            style="--podcasts-background: url('/img/pages/home/backgrounds/podcasts.svg');"
+            style="--podcasts-background: url('/img/pages/home/backgrounds/podcasts.webp');"
         >
             <Deferred data="podcasts">
                 <LatestPodcastsGrid {podcasts} />

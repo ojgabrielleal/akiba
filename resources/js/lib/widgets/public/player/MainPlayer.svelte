@@ -16,6 +16,7 @@
         listenForOAuthAction,
         OAuthAction,
         resolvePlaceholderImage,
+        resolveSongCoverThumbnail,
         themeClass,
     } from "@/lib/utils";
 
@@ -296,7 +297,7 @@
                 on:click={openCoverLightbox}
             >
                 <img
-                    src={resolvePlaceholderImage(playerData.current_song.cover, "placeholder")}
+                    src={resolveSongCoverThumbnail(playerData.current_song.cover)}
                     alt={playerData.current_song.music || "Capa da música atual"}
                     class="h-full w-full rounded-md object-cover transition duration-300 ease-out group-hover/cover:scale-[1.03] group-focus-visible/cover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                     width="72"

@@ -41,7 +41,6 @@
                 <li class="min-w-0">
                     <Link
                         href={postHref(post)}
-                        aria-label={`Ler matéria: ${post.title}`}
                         class={["public-post-list-card group block overflow-hidden rounded-md bg-blue-ocean focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-amber sm:grid sm:grid-cols-[15rem_1fr] sm:gap-3 sm:bg-transparent", publicAnimations.cardInteractive]}
                     >
                         <div class="relative aspect-[16/9] overflow-hidden border-0 bg-neutral-gray outline-none sm:h-35 sm:aspect-auto sm:rounded-md">

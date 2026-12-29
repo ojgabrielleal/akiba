@@ -11,7 +11,7 @@
         listenForOAuthAction,
         OAuthAction,
     } from "@/lib/utils";
-    import { resolvePlaceholderImage } from "@/lib/utils";
+    import { resolvePlaceholderImage, resolveSongCoverThumbnail } from "@/lib/utils";
 
     export let onair = null;
     export let stream = null;
@@ -176,7 +176,7 @@
                 on:click={openCoverLightbox}
             >
                 <img
-                    src={resolvePlaceholderImage(currentSong.cover, "placeholder")}
+                    src={resolveSongCoverThumbnail(currentSong.cover)}
                     alt={currentSong.music ? `Capa da música ${currentSong.music}` : "Capa da música atual"}
                     class="h-full w-full object-cover transition duration-300 ease-out group-hover/cover:scale-[1.03] group-focus-visible/cover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                 />

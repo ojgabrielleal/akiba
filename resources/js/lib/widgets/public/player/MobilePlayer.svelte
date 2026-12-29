@@ -10,6 +10,7 @@
         listenForOAuthAction,
         OAuthAction,
         resolvePlaceholderImage,
+        resolveSongCoverThumbnail,
         themeClass,
     } from "@/lib/utils";
 
@@ -204,7 +205,7 @@
                     on:click={openCoverLightbox}
                 >
                     <img
-                        src={resolvePlaceholderImage(playerData.currentSong.cover, "placeholder")}
+                        src={resolveSongCoverThumbnail(playerData.currentSong.cover)}
                         alt={playerData.currentSong.music ? `Capa da música ${playerData.currentSong.music}` : "Capa da música atual"}
                         class="h-full w-full object-cover opacity-80 transition duration-300 ease-out group-hover/cover:scale-[1.03] group-focus-visible/cover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                         width="56"
@@ -362,7 +363,7 @@
                         on:click={openCoverLightbox}
                     >
                         <img
-                            src={resolvePlaceholderImage(playerData.currentSong.cover, "placeholder")}
+                            src={resolveSongCoverThumbnail(playerData.currentSong.cover)}
                             alt={playerData.currentSong.music ? `Capa da música ${playerData.currentSong.music}` : "Capa da música atual"}
                             class="h-full w-full object-cover opacity-80 transition duration-300 ease-out group-hover/cover:scale-[1.03] group-focus-visible/cover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                             width="56"
