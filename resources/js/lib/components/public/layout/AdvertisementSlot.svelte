@@ -22,15 +22,16 @@
         let firstFrame;
         let secondFrame;
 
-        const prepareAd = () => {
-            if (adReady || adsenseContainer.getBoundingClientRect().width <= 0) return;
+        const prepareAd = (entries) => {
+            const width = entries?.[0]?.contentRect?.width ?? 0;
+            if (adReady || width <= 0) return;
 
             cancelAnimationFrame(firstFrame);
             cancelAnimationFrame(secondFrame);
 
             firstFrame = requestAnimationFrame(() => {
                 secondFrame = requestAnimationFrame(() => {
-                    if (adsenseContainer?.isConnected && adsenseContainer.getBoundingClientRect().width > 0) {
+                    if (adsenseContainer?.isConnected) {
                         adReady = true;
                         observer.disconnect();
                     }
@@ -40,7 +41,6 @@
 
         const observer = new ResizeObserver(prepareAd);
         observer.observe(adsenseContainer);
-        prepareAd();
 
         return () => {
             observer.disconnect();
