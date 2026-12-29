@@ -436,8 +436,17 @@ const retryAutoplay = async () => {
     autoplayAttempting = false;
 };
 
-function handleAutoplayInteraction() {
+function handleAutoplayInteraction(event) {
     pageInteractionDetected = true;
+
+    const target = event?.target;
+    if (
+        target instanceof Element &&
+        target.closest('button[aria-label="Tocar rádio"], button[aria-label="Pausar rádio"], button[aria-label="Carregando rádio"]')
+    ) {
+        return;
+    }
+
     retryAutoplay();
 }
 
