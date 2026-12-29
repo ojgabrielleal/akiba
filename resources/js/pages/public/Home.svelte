@@ -142,7 +142,9 @@
                     <LatestPollCard {poll} {oauth} />
                 </Section>
             {/if}
-            <svelte:fragment slot="fallback"></svelte:fragment>
+            <svelte:fragment slot="fallback">
+                <span class="hidden" aria-hidden="true"></span>
+            </svelte:fragment>
         </Deferred>
         <div
             class={["home-featured-reviews-background pt-px", hasFeaturedPosts && "has-featured-posts"]}
