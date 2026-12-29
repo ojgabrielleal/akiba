@@ -48,9 +48,30 @@ export const loadGoogleAdsense = (adClient = defaultAdClient) => {
             script.crossOrigin = "anonymous";
             script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adClient)}`;
 
-            const inject = () => document.head.appendChild(script);
-            if (typeof document.readyState === "string" && document.readyState !== "complete") {
-                window.addEventListener("load", inject, { once: true });
+            let injected = false;
+            const interactionEvents = ["pointerdown", "scroll", "keydown", "touchstart"];
+            let idleTimeoutId = null;
+            const inject = () => {
+                if (injected) return;
+                injected = true;
+                interactionEvents.forEach((eventName) => window.removeEventListener?.(eventName, inject));
+                if (idleTimeoutId !== null) clearTimeout(idleTimeoutId);
+                document.head.appendChild(script);
+            };
+            const scheduleInject = () => {
+                interactionEvents.forEach((eventName) => window.addEventListener?.(eventName, inject, { once: true, passive: true }));
+                if (typeof window.requestIdleCallback === "function") {
+                    window.requestIdleCallback(inject, { timeout: 3500 });
+                } else {
+                    idleTimeoutId = setTimeout(inject, 3500);
+                }
+            };
+            if (typeof document.readyState === "string") {
+                if (document.readyState !== "complete") {
+                    window.addEventListener("load", scheduleInject, { once: true });
+                } else {
+                    scheduleInject();
+                }
             } else {
                 inject();
             }
