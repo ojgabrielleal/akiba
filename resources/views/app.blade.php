@@ -11,15 +11,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     @if (config('services.stream.url'))
         <meta name="stream-url" content="{{ config('services.stream.url') }}">
-        @php
-            $streamParts = parse_url(config('services.stream.url'));
-            $streamOrigin = ($streamParts['scheme'] ?? '') && ($streamParts['host'] ?? '')
-                ? $streamParts['scheme'] . '://' . $streamParts['host'] . (isset($streamParts['port']) ? ':' . $streamParts['port'] : '')
-                : null;
-        @endphp
-        @if ($streamOrigin)
-            <link rel="preconnect" href="{{ $streamOrigin }}" crossorigin>
-        @endif
     @endif
     <link rel="manifest" href="/manifest.json?v=8">
     <link rel="apple-touch-icon" href="/img/pwa/icon-256.png">
@@ -29,7 +20,6 @@
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://is1-ssl.mzstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap">
