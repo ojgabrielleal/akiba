@@ -6,15 +6,16 @@
     import { Section } from "@/lib/components/public";
     import { Layout } from "@/lib/layouts/public";
     import {
-        EventCalendarGrid,
         FeaturedGrid,
-        LatestPodcastsGrid,
         MainPlayer,
         MobilePlayer,
-        PostListGrid,
-        ReviewListGrid,
-        LatestPollCard,
     } from "@/lib/widgets/public";
+
+    const loadLatestPollCard = () => import("@/lib/widgets/public/grid/LatestPollCard.svelte").then((m) => m.default);
+    const loadReviewListGrid = () => import("@/lib/widgets/public/grid/ReviewListGrid.svelte").then((m) => m.default);
+    const loadPostListGrid = () => import("@/lib/widgets/public/grid/PostListGrid.svelte").then((m) => m.default);
+    const loadEventCalendarGrid = () => import("@/lib/widgets/public/grid/EventCalendarGrid.svelte").then((m) => m.default);
+    const loadLatestPodcastsGrid = () => import("@/lib/widgets/public/grid/LatestPodcastsGrid.svelte").then((m) => m.default);
 
     let availableVersion = null;
     let refreshing = false;
@@ -139,7 +140,9 @@
         <Deferred data="latestPoll">
             {#if poll}
                 <Section title="A Akiba pergunta" styles="container-page mb-10">
-                    <LatestPollCard {poll} {oauth} />
+                    {#await loadLatestPollCard() then LatestPollCard}
+                        <LatestPollCard {poll} {oauth} />
+                    {/await}
                 </Section>
             {/if}
             <svelte:fragment slot="fallback">
@@ -153,7 +156,17 @@
             <FeaturedGrid {featuredPosts} />
             <Deferred data="latestReviews">
                 <div class="home-reviews-mobile-background">
-                    <ReviewListGrid title="Últimas reviews" reviews={latestReviews} />
+                    {#await loadReviewListGrid()}
+                        <Section title="Últimas reviews" styles="container-page mb-8 pt-2 pb-4 lg:mb-10 lg:pt-4 lg:pb-10">
+                            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+                                {#each skeletonItems(5) as item}
+                                    <div class="h-48 animate-pulse rounded-md bg-blue-ocean/45" aria-hidden="true"></div>
+                                {/each}
+                            </div>
+                        </Section>
+                    {:then ReviewListGrid}
+                        <ReviewListGrid title="Últimas reviews" reviews={latestReviews} />
+                    {/await}
                 </div>
                 <svelte:fragment slot="fallback">
                     <Section title="Últimas reviews" styles="container-page mb-8 pt-2 pb-4 lg:mb-10 lg:pt-4 lg:pb-10">
@@ -167,7 +180,17 @@
             </Deferred>
         </div>
         <Deferred data="posts">
-            <PostListGrid title="Últimas matérias" {posts} />
+            {#await loadPostListGrid()}
+                <Section title="Últimas matérias" styles="container-page mb-10">
+                    <div class="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
+                        {#each skeletonItems(6) as item}
+                            <div class="h-40 animate-pulse rounded-md bg-blue-ocean/45" aria-hidden="true"></div>
+                        {/each}
+                    </div>
+                </Section>
+            {:then PostListGrid}
+                <PostListGrid title="Últimas matérias" {posts} />
+            {/await}
             <svelte:fragment slot="fallback">
                 <Section title="Últimas matérias" styles="container-page mb-10">
                     <div class="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
@@ -179,7 +202,17 @@
             </svelte:fragment>
         </Deferred>
         <Deferred data="events">
-            <EventCalendarGrid {events} />
+            {#await loadEventCalendarGrid()}
+                <Section title="Agenda" styles="container-page mb-10">
+                    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+                        {#each skeletonItems(5) as item}
+                            <div class="h-36 animate-pulse rounded-md bg-blue-ocean/45" aria-hidden="true"></div>
+                        {/each}
+                    </div>
+                </Section>
+            {:then EventCalendarGrid}
+                <EventCalendarGrid {events} />
+            {/await}
             <svelte:fragment slot="fallback">
                 <Section title="Agenda" styles="container-page mb-10">
                     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -195,7 +228,17 @@
             style="--podcasts-background: url('/img/pages/home/backgrounds/podcasts.webp');"
         >
             <Deferred data="podcasts">
-                <LatestPodcastsGrid {podcasts} />
+                {#await loadLatestPodcastsGrid()}
+                    <Section title="Últimos podcasts" styles="container-page pb-12">
+                        <div class="grid gap-5 md:grid-cols-3">
+                            {#each skeletonItems(3) as item}
+                                <div class="h-56 animate-pulse rounded-md bg-blue-ocean/45" aria-hidden="true"></div>
+                            {/each}
+                        </div>
+                    </Section>
+                {:then LatestPodcastsGrid}
+                    <LatestPodcastsGrid {podcasts} />
+                {/await}
                 <svelte:fragment slot="fallback">
                     <Section title="Últimos podcasts" styles="container-page pb-12">
                         <div class="grid gap-5 md:grid-cols-3">

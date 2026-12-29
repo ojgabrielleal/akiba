@@ -30,6 +30,9 @@
         'resources/js/css/app.css',
         'resources/js/css/custom.css',
     ])
+    <style>
+        html, body { background-color: #071426; }
+    </style>
 </head>
 <body>
     @inertia
