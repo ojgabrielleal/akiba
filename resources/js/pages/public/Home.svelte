@@ -131,12 +131,12 @@
             <div class="hidden w-full lg:block">
                 <MainPlayer {onair} {stream} {oauth} />
             </div>
-            <div class="w-full pb-10 lg:hidden">
+            <div class="w-full pb-4 lg:hidden">
                 <MobilePlayer {onair} {stream} {oauth} />
             </div>
         </div>
     </div>
-    <div class="home-content-background bg-blue-marinho pt-10">
+    <div class="home-content-background bg-blue-marinho pt-8 lg:pt-10">
         <Deferred data="latestPoll">
             {#if poll}
                 <Section title="A Akiba pergunta" styles="container-page mb-10">

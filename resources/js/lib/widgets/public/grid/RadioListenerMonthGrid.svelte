@@ -41,7 +41,7 @@
                     </div>
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                         <div class="relative flex h-55 flex-col justify-center rounded-md bg-blue-marinho text-center font-noto-sans font-medium uppercase text-orange-citric">
-                            <div class="text-7xl font-extrabold">{listener.requests_total}</div>
+                            <div class="text-5xl font-extrabold sm:text-7xl">{listener.requests_total}</div>
                             <div class="absolute bottom-1 left-1/2 w-full -translate-x-1/2">
                                 {listener.requests_total > 1 ? "Pedidos Feitos" : "Pedido Feito"}
                             </div>
@@ -84,7 +84,7 @@
                             <ul class="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                                 {#each badges as badge (badge.uuid)}
                                     <li class="min-w-0 text-center">
-                                        <div class="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-md bg-blue-night/55">
+                                        <div class="mx-auto flex size-14 items-center justify-center overflow-hidden rounded-md bg-blue-night/55 sm:size-16">
                                             {#if badge.image}
                                                 <img
                                                     src={badge.image}

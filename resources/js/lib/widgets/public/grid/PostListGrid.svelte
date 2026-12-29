@@ -24,7 +24,7 @@
     <section class={["public-post-list-grid", title ? styles : ""]}>
         {#if title}
             <div class={["public-section-heading mb-5 flex items-center gap-4 after:h-px after:flex-1 after:bg-orange-citric after:content-['']", themeClass("after:bg", "blue-marinho", { theme: "light" })]}>
-                <h2 class={["public-section-heading-title whitespace-nowrap font-noto-sans text-[1.3rem] font-black text-orange-citric uppercase italic", themeClass("text", "blue-marinho", { theme: "light" })]}>
+                <h2 class={["public-section-heading-title font-noto-sans text-lg font-black text-orange-citric uppercase italic sm:whitespace-nowrap sm:text-[1.3rem]", themeClass("text", "blue-marinho", { theme: "light" })]}>
                     {title}
                 </h2>
             </div>

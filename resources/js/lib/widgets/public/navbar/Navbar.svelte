@@ -72,7 +72,7 @@
 
     const mobileOverlay = (node) => {
         const action = overlay(node, {
-            desktopQuery: "(min-width: 1024px)",
+            desktopQuery: "(min-width: 1280px)",
             close: closeMobileNavbar,
         });
         applyPublicTheme(selectedTheme);
@@ -336,11 +336,11 @@
 <svelte:window on:click={handleChatOutsideClick} on:keydown={handleChatKeydown} on:akiba:login-menu:open={handleOtherLoginMenuOpen} />
 
 <nav aria-label="Navegação principal">
-    <div class="container-page flex items-center justify-between gap-4 pt-10 pb-6 md:pb-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:pb-8">
+    <div class="container-page flex items-center justify-between gap-3 pt-5 pb-4 sm:gap-4 sm:pt-8 sm:pb-6 lg:gap-4 lg:pt-8 lg:pb-6 xl:pt-10 xl:pb-8">
         <Link
             href="/"
             class={[
-                "group/logo w-52 shrink-0 justify-self-start focus-visible:outline-none",
+                "group/logo w-36 shrink-0 focus-visible:outline-none sm:w-44 lg:w-40 2xl:w-48",
                 brandLogo?.src !== defaultBrandLogo.src && "-translate-y-1",
             ]}
             aria-label="Página inicial"
@@ -354,22 +354,22 @@
                 on:error={() => brandLogo = defaultBrandLogo}
             />
         </Link>
-        <ul class="hidden w-full min-w-0 items-center justify-center lg:flex lg:justify-self-center">
+        <ul class="hidden min-w-0 flex-1 items-center justify-center xl:flex">
             {#each navbar.public as item}
                 {@const active = isActiveNavItem(item)}
-                <li class="flex h-6 items-center gap-1 border-l border-neutral-gray/35 px-2.5 first:border-none first:pl-0 xl:px-3.5">
+                <li class="flex h-6 items-center gap-1 border-l border-neutral-gray/35 px-1.5 first:border-none first:pl-0 xl:px-2.5 2xl:px-3">
                     <Link
                         href={item.address}
                         aria-label={item.name}
                         class={[
-                            "group/item relative flex items-center gap-1 whitespace-nowrap font-noto-sans text-[11.5px] font-extrabold uppercase italic transition-colors hover:text-orange-amber",
+                            "group/item relative flex items-center gap-1 whitespace-nowrap font-noto-sans text-[11px] font-extrabold uppercase italic transition-colors hover:text-orange-amber xl:text-[11.5px]",
                             active ? "text-orange-amber" : "text-neutral-gray",
                         ]}
                     >
                         <MaskIcon
                             icon={item.icon}
                             class={[
-                                "size-[1.125rem] transition-colors group-hover/item:text-orange-amber",
+                                "size-4 shrink-0 transition-colors group-hover/item:text-orange-amber xl:size-[1.125rem]",
                                 active ? "text-orange-amber" : "text-neutral-gray",
                             ]}
                         />
@@ -386,14 +386,14 @@
             {/each}
         </ul>
 
-        <div class="hidden shrink-0 items-center justify-end gap-2 lg:flex lg:justify-self-end">
+        <div class="hidden shrink-0 items-center justify-end gap-1.5 xl:flex xl:gap-2">
             <form class="flex items-center" on:submit|preventDefault={submitSearch}>
                 <label for="desktop-global-search" class="sr-only">Buscar</label>
                 <input
                     id="desktop-global-search"
                     type="search"
                     name="q"
-                    class="h-9 w-0 rounded-full border-0 bg-suspense-aurora/10 px-0 font-noto-sans text-sm text-suspense-aurora outline-none transition-all duration-300 placeholder:text-suspense-aurora/45 focus:w-56 focus:border focus:border-orange-amber focus:px-4"
+                    class="h-9 w-0 rounded-full border-0 bg-suspense-aurora/10 px-0 font-noto-sans text-sm text-suspense-aurora outline-none transition-all duration-300 placeholder:text-suspense-aurora/45 focus:w-36 focus:border focus:border-orange-amber focus:px-4 xl:focus:w-56"
                     placeholder="Buscar"
                     bind:value={searchQuery}
                 />
@@ -530,7 +530,7 @@
                     <button
                         type="button"
                         aria-label={`Editar perfil de ${nickname}`}
-                        class="public-navbar-avatar ml-1 flex size-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-gray [[data-public-theme=light]_&]:bg-neutral-light"
+                        class="public-navbar-avatar ml-1 flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-gray xl:size-12 [[data-public-theme=light]_&]:bg-neutral-light"
                         on:click={requestProfile}
                     >
                         <img
@@ -596,7 +596,7 @@
                 onSelect={selectTheme}
             />
         </div>
-        <div class="flex shrink-0 translate-y-2 items-center gap-1 lg:hidden">
+        <div class="flex shrink-0 items-center gap-1 xl:hidden">
             <div class="relative">
                 <button
                     type="button"
@@ -689,7 +689,7 @@
     </div>
 
     {#if mobilenavbar}
-        <div use:mobileOverlay data-public-theme-scope data-public-theme={selectedTheme} class="fixed inset-0 z-[2147483000] overflow-hidden lg:hidden">
+        <div use:mobileOverlay data-public-theme-scope data-public-theme={selectedTheme} class="fixed inset-0 z-[2147483000] overflow-hidden xl:hidden">
             <button
                 type="button"
                 aria-label="Fechar menu de navegação"

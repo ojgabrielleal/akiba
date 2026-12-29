@@ -182,6 +182,6 @@ body::-webkit-scrollbar-thumb {
 
  @media (max-width: 40rem) {
      .container-page {
-         width: calc(100% - 64px);
+         width: calc(100% - 32px);
      }
  }

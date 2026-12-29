@@ -46,7 +46,7 @@
                 <h2 class="flex items-center gap-2 font-noto-sans text-lg font-black text-orange-citric uppercase italic">
                     Navegue
                 </h2>
-                <ul class="mt-4 grid grid-cols-3 gap-2">
+                <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 sm:gap-2">
                     {#each navbar.public as item}
                         <li class="min-w-0">
                             <Link
