@@ -232,7 +232,6 @@
         background-position: top center;
         background-repeat: no-repeat;
         background-size: contain;
-        filter: var(--public-background-texture-filter);
         pointer-events: none;
     }
 

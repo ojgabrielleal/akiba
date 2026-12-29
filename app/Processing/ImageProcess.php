@@ -25,7 +25,9 @@ class ImageProcess
         $folder = 'images/' . trim($folder, '/');
 
         $manager = new ImageManager(new Driver());
-        $imageContent = $manager->read($image)->toWebp(85);
+        $imageContent = $manager->read($image)
+            ->scaleDown(width: 1200)
+            ->toWebp(78);
 
         $name = (string) Str::uuid() . '.' . 'webp';
         $path = $folder . '/' . $name;

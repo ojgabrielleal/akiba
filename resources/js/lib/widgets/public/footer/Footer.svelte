@@ -28,7 +28,9 @@
                     <img
                         src={brandLogo.src}
                         alt={brandLogo.alt}
-                        class="w-full transition duration-300 ease-out group-hover/logo:scale-[1.02] group-focus-visible/logo:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
+                        width="223"
+                        height="47"
+                        class="h-auto w-full transition duration-300 ease-out group-hover/logo:scale-[1.02] group-focus-visible/logo:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
                         on:error={() => brandLogo = defaultBrandLogo}
                     />
                 </Link>
