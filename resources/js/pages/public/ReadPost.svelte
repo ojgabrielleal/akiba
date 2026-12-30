@@ -6,6 +6,7 @@
     import { Layout } from "@/lib/layouts/public";
     import { PostEngagement, PostLikeButton } from "@/lib/widgets/public";
     import { resolvePlaceholderImage, themeClass } from "@/lib/utils";
+    import "../../css/rich-content.css";
 
     $: ({ flash, oauth, onair, stream, post, comments, relatedPosts } = $page.props);
 

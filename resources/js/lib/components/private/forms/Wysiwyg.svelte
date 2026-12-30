@@ -4,6 +4,7 @@
     import "quill/dist/quill.snow.css";
     import "@enzedonline/quill-blot-formatter2/dist/css/quill-blot-formatter2.css";
     import "../../../../css/quill.css";
+    import "../../../../css/rich-content.css";
     import { createSafeEmbed, registerQuillExtensions } from "@/lib/utils/quillEmbeds";
 
     registerQuillExtensions(Quill);
