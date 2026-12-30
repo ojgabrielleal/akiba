@@ -530,7 +530,7 @@
                     <button
                         type="button"
                         aria-label={`Editar perfil de ${nickname}`}
-                        class="public-navbar-avatar ml-1 flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-gray xl:size-12 [[data-public-theme=light]_&]:bg-neutral-light"
+                        class="public-navbar-avatar ml-1 flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-blue-ocean shadow-md shadow-blue-night/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-gray xl:size-12 [[data-public-theme=light]_&]:bg-neutral-light"
                         on:click={requestProfile}
                     >
                         <img
@@ -543,7 +543,7 @@
                 </Tooltip>
             {:else if oauth?.authenticated}
                 <div
-                    class="public-navbar-avatar ml-1 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light"
+                    class="public-navbar-avatar ml-1 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-gray bg-blue-ocean shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light"
                     aria-label={nickname}
                 >
                     <img
@@ -755,7 +755,7 @@
                                     class="flex min-w-0 items-center gap-2 text-left"
                                     on:click={requestProfile}
                                 >
-                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
+                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-blue-ocean shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
                                         <img
                                             src={avatar}
                                             alt={nickname}
@@ -768,7 +768,7 @@
                                 </button>
                             {:else if oauth?.authenticated}
                                 <div class="flex min-w-0 items-center gap-2 text-left">
-                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-suspense-aurora shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
+                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-neutral-gray bg-blue-ocean shadow-md shadow-blue-night/30 [[data-public-theme=light]_&]:bg-neutral-light">
                                         <img
                                             src={avatar}
                                             alt={nickname}

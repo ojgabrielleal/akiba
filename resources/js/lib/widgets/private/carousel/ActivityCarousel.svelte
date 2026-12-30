@@ -68,7 +68,7 @@
                         <div class="flex gap-1 absolute bottom-3 left-4">
                             {#each item.confirmations.slice(0, 5) as conf}
                                 <Tooltip>
-                                    <div class="size-10 overflow-hidden rounded-full border-2 border-suspense-aurora bg-suspense-aurora shadow">
+                                    <div class="size-10 overflow-hidden rounded-full border-2 border-suspense-aurora bg-blue-ocean shadow">
                                         <img
                                             src={resolvePlaceholderImage(conf.avatar, "avatar", conf.gender)}
                                             alt={conf.nickname}

@@ -215,7 +215,7 @@
                         <tr class="whitespace-nowrap border-t border-suspense-aurora/35 font-noto-sans text-sm font-semibold uppercase text-suspense-aurora">
                             <td class="px-3 py-3 align-middle">
                                 <div class="flex items-center gap-3">
-                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-suspense-aurora bg-suspense-aurora shadow">
+                                    <div class="size-10 shrink-0 overflow-hidden rounded-full border-2 border-suspense-aurora bg-blue-ocean shadow">
                                         <img
                                             src={resolvePlaceholderImage(
                                                 item.host.avatar,
