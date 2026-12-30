@@ -95,6 +95,26 @@
         return result;
     }
 
+    function getScheduleRangeError(errors, ranges, rangeIndex, field) {
+        let flatIndex = 0;
+        for (let i = 0; i < ranges.length; i++) {
+            const range = ranges[i];
+            if (range.start_at) {
+                if (i === rangeIndex && field === "start") {
+                    return errors?.[`schedules.${flatIndex}.scheduled_at`] ?? null;
+                }
+                flatIndex++;
+            }
+            if (range.finish_at) {
+                if (i === rangeIndex && field === "finish") {
+                    return errors?.[`schedules.${flatIndex}.scheduled_at`] ?? null;
+                }
+                flatIndex++;
+            }
+        }
+        return null;
+    }
+
     let scheduleRanges = buildScheduleRanges(programSelected?.schedules ?? []);
 
     const form = useForm({
@@ -412,24 +432,25 @@
         {#if scheduleRanges}
             {#each scheduleRanges as schedule, index}
                 <div class="mb-4 border border-gray-400 p-4 rounded-md">
-                    <FormField for={`schedule-start-${index}`} label="Início" spacing="sm" error={$form.errors[`schedules.${index}.scheduled_at`]}>
+                    <FormField for={`schedule-start-${index}`} label="Início" spacing="sm" error={getScheduleRangeError($form.errors, scheduleRanges, index, "start")}>
                         <TextInput
                             variant="offcanvas"
                             id={`schedule-start-${index}`}
                             type="datetime-local"
                             name={`schedules[${index}][start_at]`}
                             bind:value={schedule.start_at}
-                            error={$form.errors[`schedules.${index}.scheduled_at`]}
+                            error={getScheduleRangeError($form.errors, scheduleRanges, index, "start")}
                             required
                         />
                     </FormField>
-                    <FormField for={`schedule-finish-${index}`} label="Encerramento (opcional)" spacing="sm">
+                    <FormField for={`schedule-finish-${index}`} label="Encerramento (opcional)" spacing="sm" error={getScheduleRangeError($form.errors, scheduleRanges, index, "finish")}>
                         <TextInput
                             variant="offcanvas"
                             id={`schedule-finish-${index}`}
                             type="datetime-local"
                             name={`schedules[${index}][finish_at]`}
                             bind:value={schedule.finish_at}
+                            error={getScheduleRangeError($form.errors, scheduleRanges, index, "finish")}
                             min={schedule.start_at || undefined}
                         />
                     </FormField>
