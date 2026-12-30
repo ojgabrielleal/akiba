@@ -381,7 +381,7 @@
                 {#if playerData.execution_mode === "auto_dj"}
                     Playlist automática
                 {:else if playerData.execution_mode === "playlist"}
-                    Playlist personalizada
+                    Mix Akiba
                 {:else if playerData.execution_mode === "live"}
                     Locut{playerData.host.gender === "male" ? "or" : "ora"} ao vivo
                 {:else}
