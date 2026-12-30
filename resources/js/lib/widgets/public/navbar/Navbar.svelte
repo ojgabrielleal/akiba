@@ -536,7 +536,7 @@
                         <img
                             src={avatar}
                             alt={nickname}
-                            class="h-full w-full object-cover object-top scale-125"
+                            class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                         />
                     </button>
                     <span slot="content">Editar perfil</span>
@@ -759,7 +759,7 @@
                                         <img
                                             src={avatar}
                                             alt={nickname}
-                                            class="h-full w-full object-cover object-top scale-125"
+                                            class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                                         />
                                     </div>
                                     <span class="min-w-0 truncate font-noto-sans text-xs font-extrabold text-blue-night">
@@ -772,7 +772,7 @@
                                         <img
                                             src={avatar}
                                             alt={nickname}
-                                            class="h-full w-full object-cover object-top scale-125"
+                                            class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                                         />
                                     </div>
                                     <span class="min-w-0 truncate font-noto-sans text-xs font-extrabold text-blue-night">

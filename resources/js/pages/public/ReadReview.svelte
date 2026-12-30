@@ -152,7 +152,7 @@
                                                     src={resolvePlaceholderImage(selectedReview.author?.avatar, "avatar", selectedReview.author?.gender)}
                                                     alt=""
                                                     aria-hidden="true"
-                                                    class="h-full w-full scale-125 object-cover object-top"
+                                                    class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                                                     width="56"
                                                     height="56"
                                                 />
