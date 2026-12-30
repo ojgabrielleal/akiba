@@ -23,6 +23,80 @@
     let iconModalRef;
     let phraseIndex;
 
+    function buildScheduleRanges(schedules = []) {
+        const starts = schedules
+            .filter((item) => (item.action ?? "start_program") === "start_program")
+            .sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
+        const finishes = schedules
+            .filter((item) => item.action === "finish_program")
+            .sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
+
+        const usedFinishIndexes = new Set();
+        const ranges = starts.map((start) => {
+            const finishIndex = finishes.findIndex(
+                (finish, idx) =>
+                    !usedFinishIndexes.has(idx) &&
+                    (!start.scheduled_at ||
+                        !finish.scheduled_at ||
+                        finish.scheduled_at >= start.scheduled_at)
+            );
+
+            if (finishIndex !== -1) {
+                usedFinishIndexes.add(finishIndex);
+                const finish = finishes[finishIndex];
+                return {
+                    start_uuid: start.uuid ?? null,
+                    start_at: start.scheduled_at ?? null,
+                    finish_uuid: finish.uuid ?? null,
+                    finish_at: finish.scheduled_at ?? null,
+                };
+            }
+
+            return {
+                start_uuid: start.uuid ?? null,
+                start_at: start.scheduled_at ?? null,
+                finish_uuid: null,
+                finish_at: null,
+            };
+        });
+
+        finishes.forEach((finish, idx) => {
+            if (!usedFinishIndexes.has(idx)) {
+                ranges.push({
+                    start_uuid: null,
+                    start_at: null,
+                    finish_uuid: finish.uuid ?? null,
+                    finish_at: finish.scheduled_at ?? null,
+                });
+            }
+        });
+
+        return ranges;
+    }
+
+    function flattenScheduleRanges(ranges = []) {
+        const result = [];
+        for (const range of ranges) {
+            if (range.start_at) {
+                result.push({
+                    uuid: range.start_uuid ?? null,
+                    action: "start_program",
+                    scheduled_at: range.start_at,
+                });
+            }
+            if (range.finish_at) {
+                result.push({
+                    uuid: range.finish_uuid ?? null,
+                    action: "finish_program",
+                    scheduled_at: range.finish_at,
+                });
+            }
+        }
+        return result;
+    }
+
+    let scheduleRanges = buildScheduleRanges(programSelected?.schedules ?? []);
+
     $: form = useForm({
         _method: programSelected ? "PATCH" : "POST",
         user: programSelected?.host?.uuid ?? null,
@@ -32,7 +106,7 @@
         execution_mode: programSelected?.execution_mode ?? null,
         is_default_auto_dj: programSelected?.is_default_auto_dj ?? false,
         airtimes: programSelected?.airtimes ?? [],
-        schedules: programSelected?.schedules ?? [],
+        schedules: flattenScheduleRanges(scheduleRanges),
         phrases: programSelected?.phrases ?? [],
     });
 
@@ -44,6 +118,8 @@
         if ($form.execution_mode === "auto_dj") {
             $form.access_type = null;
         }
+
+        $form.schedules = flattenScheduleRanges(scheduleRanges);
 
         let url = programSelected
             ? `/panel/radio/program/${programSelected.uuid}`
@@ -72,14 +148,14 @@
     }
 
     function addSchedule() {
-        $form.schedules = [
-            ...$form.schedules,
-            { uuid: null, action: "start_program", scheduled_at: null },
+        scheduleRanges = [
+            ...scheduleRanges,
+            { start_uuid: null, start_at: null, finish_uuid: null, finish_at: null },
         ];
     }
 
     function removeSchedule(index) {
-        $form.schedules = $form.schedules.filter((_, i) => i !== index);
+        scheduleRanges = scheduleRanges.filter((_, i) => i !== index);
     }
 
     function addPhrase() {
@@ -333,35 +409,28 @@
             />
             Adicionar agendamento
         </button>
-        {#if $form.schedules}
-            {#each $form.schedules as schedule, index}
+        {#if scheduleRanges}
+            {#each scheduleRanges as schedule, index}
                 <div class="mb-4 border border-gray-400 p-4 rounded-md">
-                    <FormField for={`schedule-action-${index}`} label="Ação" spacing="sm" error={$form.errors[`schedules.${index}.action`]}>
-                        <SelectInput
-                            variant="offcanvas"
-                            id={`schedule-action-${index}`}
-                            name={`schedules[${index}][action]`}
-                            bind:value={schedule.action}
-                            error={$form.errors[`schedules.${index}.action`]}
-                            required
-                        >
-                            <option value="start_program">
-                                Iniciar
-                            </option>
-                            <option value="finish_program">
-                                Encerrar
-                            </option>
-                        </SelectInput>
-                    </FormField>
-                    <FormField for={`scheduled-at-${index}`} label="Agendado para" spacing="sm" error={$form.errors[`schedules.${index}.scheduled_at`]}>
+                    <FormField for={`schedule-start-${index}`} label="Início" spacing="sm" error={$form.errors[`schedules.${index}.scheduled_at`]}>
                         <TextInput
                             variant="offcanvas"
-                            id={`scheduled-at-${index}`}
+                            id={`schedule-start-${index}`}
                             type="datetime-local"
-                            name={`schedules[${index}][scheduled_at]`}
-                            bind:value={schedule.scheduled_at}
+                            name={`schedules[${index}][start_at]`}
+                            bind:value={schedule.start_at}
                             error={$form.errors[`schedules.${index}.scheduled_at`]}
                             required
+                        />
+                    </FormField>
+                    <FormField for={`schedule-finish-${index}`} label="Encerramento (opcional)" spacing="sm">
+                        <TextInput
+                            variant="offcanvas"
+                            id={`schedule-finish-${index}`}
+                            type="datetime-local"
+                            name={`schedules[${index}][finish_at]`}
+                            bind:value={schedule.finish_at}
+                            min={schedule.start_at || undefined}
                         />
                     </FormField>
                     <button
