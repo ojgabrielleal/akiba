@@ -72,7 +72,7 @@
                                         <img
                                             src={resolvePlaceholderImage(conf.avatar, "avatar", conf.gender)}
                                             alt={conf.nickname}
-                                            class="h-full w-full object-cover object-top scale-125"
+                                            class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                                             loading="lazy"
                                         />
                                     </div>

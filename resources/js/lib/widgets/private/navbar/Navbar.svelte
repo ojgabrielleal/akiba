@@ -66,7 +66,7 @@
                     <img
                         src={resolvePlaceholderImage(user.avatar, "avatar", user.gender)}
                         alt={user.nickname}
-                        class="h-full w-full object-cover object-top scale-125"
+                        class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                     />
                 </button>
                 <div class="absolute right-0 top-full pt-3 invisible opacity-0 translate-y-1 group-hover/avatar:visible group-hover/avatar:opacity-100 group-hover/avatar:translate-y-0 group-focus-within/avatar:visible group-focus-within/avatar:opacity-100 group-focus-within/avatar:translate-y-0 transition-all duration-200 z-50">
@@ -138,7 +138,7 @@
                             <img
                                 src={resolvePlaceholderImage(user.avatar, "avatar", user.gender)}
                                 alt={user.nickname}
-                                class="h-full w-full object-cover object-top scale-125"
+                                class="h-full w-full scale-[1.6] origin-top object-cover object-top"
                             />
                         </div>
                         <div class="min-w-0">
