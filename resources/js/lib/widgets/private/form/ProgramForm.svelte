@@ -97,7 +97,7 @@
 
     let scheduleRanges = buildScheduleRanges(programSelected?.schedules ?? []);
 
-    $: form = useForm({
+    const form = useForm({
         _method: programSelected ? "PATCH" : "POST",
         user: programSelected?.host?.uuid ?? null,
         name: programSelected?.name ?? null,
