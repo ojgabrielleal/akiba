@@ -256,11 +256,11 @@
                     height="32"
                 />
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="text-neutral-gray text-sm font-noto-sans uppercase">
                     COM DJ
                 </div>
-                <div class="w-full text-suspense-aurora text-3xl font-noto-sans font-extrabold uppercase italic">
+                <div class="w-full max-w-[14rem] truncate whitespace-nowrap text-suspense-aurora text-3xl font-noto-sans font-extrabold uppercase italic" title={playerData.host.nickname}>
                     {playerData.host.nickname}
                 </div>
                 <div class={["mt-[0.4rem] w-24 rounded-xl float-end text-center text-sm font-noto-sans font-extrabold italic uppercase", themeClass("text", "suspense-aurora", { fixed: true }),
@@ -381,7 +381,7 @@
                 {#if playerData.execution_mode === "auto_dj"}
                     Playlist automática
                 {:else if playerData.execution_mode === "playlist"}
-                    Mix Akiba
+                    Playlist exclusiva
                 {:else if playerData.execution_mode === "live"}
                     Locut{playerData.host.gender === "male" ? "or" : "ora"} ao vivo
                 {:else}

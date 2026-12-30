@@ -82,7 +82,7 @@
         }
 
         if (mode === "playlist") {
-            return { label: "Mix Akiba", icon: "/svg/disc.svg" };
+            return { label: "Playlist exclusiva", icon: "/svg/disc.svg" };
         }
 
         if (mode === "live") {
