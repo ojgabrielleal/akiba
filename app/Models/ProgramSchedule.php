@@ -17,11 +17,16 @@ class ProgramSchedule extends Model
         'user_id',
         'program_id',
         'action',
+        'recurrence_type',
+        'day_of_week',
+        'start_time',
+        'end_time',
         'scheduled_at',
         'status',
     ];
 
     protected $casts = [
+        'day_of_week' => 'integer',
         'scheduled_at' => 'datetime',
     ];
 
@@ -51,6 +56,12 @@ class ProgramSchedule extends Model
     protected function pendingExecution(Builder $query): void
     {
         $query->where('status', 'pending');
+    }
+
+    #[Scope]
+    protected function weekly(Builder $query): void
+    {
+        $query->where('recurrence_type', 'weekly');
     }
 
     /**

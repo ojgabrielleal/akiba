@@ -30,6 +30,7 @@ class StartPrograms extends Command
 
         $schedules = ProgramSchedule::query()
             ->with('program')
+            ->where('recurrence_type', 'date')
             ->whereIn('action', ['start_program', 'finish_program'])
             ->where('status', 'pending')
             ->where('scheduled_at', '<=', now())
@@ -40,6 +41,7 @@ class StartPrograms extends Command
 
         if ($schedules->isEmpty()) {
             $this->expireDueSchedules();
+            $this->handleWeeklySchedules();
             $this->startDefaultAutoDjWhenIdle();
             return self::SUCCESS;
         }
@@ -105,10 +107,85 @@ class StartPrograms extends Command
     private function expireDueSchedules(): int
     {
         return ProgramSchedule::query()
+            ->where('recurrence_type', 'date')
             ->whereIn('action', ['start_program', 'finish_program'])
             ->where('status', 'pending')
             ->where('scheduled_at', '<=', now())
             ->update(['status' => 'expired']);
+    }
+
+    private function handleWeeklySchedules(): void
+    {
+        $now = now();
+        $dayOfWeek = $now->dayOfWeek;
+        $currentTime = $now->format('H:i:s');
+
+        $weeklySchedules = ProgramSchedule::query()
+            ->with('program')
+            ->weekly()
+            ->where('status', 'pending')
+            ->where('day_of_week', $dayOfWeek)
+            ->whereHas('program', fn ($query) => $query->active())
+            ->orderBy('start_time')
+            ->orderBy('id')
+            ->get();
+
+        if ($weeklySchedules->isEmpty()) {
+            return;
+        }
+
+        $activeSchedule = $weeklySchedules->last(function (ProgramSchedule $schedule) use ($currentTime) {
+            if (! $schedule->start_time || $currentTime < $schedule->start_time) {
+                return false;
+            }
+
+            if ($schedule->end_time && $currentTime >= $schedule->end_time) {
+                return false;
+            }
+
+            return true;
+        });
+
+        $currentOnair = Onair::live()->first();
+
+        if ($activeSchedule) {
+            if ($currentOnair && $currentOnair->program_id === $activeSchedule->program_id) {
+                return;
+            }
+
+            DB::transaction(function () use ($activeSchedule) {
+                Onair::live()->update([
+                    'in_air' => false,
+                    'allows_song_requests' => false,
+                ]);
+
+                $activeSchedule->program->onair()->create([
+                    'user_id' => $activeSchedule->program->user_id,
+                    'execution_mode' => $activeSchedule->program->execution_mode,
+                    'phrase' => $this->selectPhrase($activeSchedule->program),
+                    'allows_song_requests' => false,
+                ]);
+            });
+
+            return;
+        }
+
+        if ($currentOnair) {
+            $shouldFinish = $weeklySchedules->contains(function (ProgramSchedule $schedule) use ($currentOnair, $currentTime) {
+                return $schedule->program_id === $currentOnair->program_id
+                    && $schedule->end_time
+                    && $currentTime >= $schedule->end_time;
+            });
+
+            if ($shouldFinish) {
+                Onair::live()
+                    ->where('program_id', $currentOnair->program_id)
+                    ->update([
+                        'in_air' => false,
+                        'allows_song_requests' => false,
+                    ]);
+            }
+        }
     }
 
     private function finishProgram(Program $program, ProgramSchedule $schedule): void

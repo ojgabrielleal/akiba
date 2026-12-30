@@ -88,10 +88,18 @@ class ProgramService
         $this->storeEnsureSchedulesCanBeScheduled($schedules);
 
         foreach ($schedules as $schedule) {
+            $recurrenceType = $schedule['recurrence_type'] ?? 'date';
+
             $program->schedules()->create([
                 'user_id' => $user->id,
                 'action' => $schedule['action'] ?? 'start_program',
-                'scheduled_at' => Carbon::parse($schedule['scheduled_at'])->format('Y-m-d H:i:s'),
+                'recurrence_type' => $recurrenceType,
+                'day_of_week' => $recurrenceType === 'weekly' ? ($schedule['day_of_week'] ?? null) : null,
+                'start_time' => $recurrenceType === 'weekly' ? ($schedule['start_time'] ?? null) : null,
+                'end_time' => $recurrenceType === 'weekly' ? ($schedule['end_time'] ?? null) : null,
+                'scheduled_at' => $recurrenceType === 'date' && ! empty($schedule['scheduled_at'])
+                    ? Carbon::parse($schedule['scheduled_at'])->format('Y-m-d H:i:s')
+                    : null,
             ]);
         }
     }
@@ -106,6 +114,7 @@ class ProgramService
     private function normalizeScheduledTimes($schedules)
     {
         return $schedules
+            ->filter(fn ($schedule) => ($schedule['recurrence_type'] ?? 'date') === 'date')
             ->pluck('scheduled_at')
             ->filter()
             ->map(fn ($value) => Carbon::parse($value)->format('Y-m-d H:i:s'))
@@ -222,10 +231,18 @@ class ProgramService
             ->delete();
 
         foreach ($schedules as $schedule) {
+            $recurrenceType = $schedule['recurrence_type'] ?? 'date';
+
             $payload = [
                 'user_id' => $user->id,
                 'action' => $schedule['action'] ?? 'start_program',
-                'scheduled_at' => Carbon::parse($schedule['scheduled_at'])->format('Y-m-d H:i:s'),
+                'recurrence_type' => $recurrenceType,
+                'day_of_week' => $recurrenceType === 'weekly' ? ($schedule['day_of_week'] ?? null) : null,
+                'start_time' => $recurrenceType === 'weekly' ? ($schedule['start_time'] ?? null) : null,
+                'end_time' => $recurrenceType === 'weekly' ? ($schedule['end_time'] ?? null) : null,
+                'scheduled_at' => $recurrenceType === 'date' && ! empty($schedule['scheduled_at'])
+                    ? Carbon::parse($schedule['scheduled_at'])->format('Y-m-d H:i:s')
+                    : null,
             ];
 
             if (! empty($schedule['uuid'])) {

@@ -49,7 +49,11 @@ class StoreProgramRequest extends LoggedWebRequest
                 'min:1',
             ],
             'schedules.*.action' => 'nullable|in:start_program,finish_program',
-            'schedules.*.scheduled_at' => 'required_with:schedules|date',
+            'schedules.*.recurrence_type' => 'nullable|in:date,weekly',
+            'schedules.*.day_of_week' => 'nullable|integer|min:0|max:6',
+            'schedules.*.start_time' => 'nullable|date_format:H:i,H:i:s',
+            'schedules.*.end_time' => 'nullable|date_format:H:i,H:i:s',
+            'schedules.*.scheduled_at' => 'nullable|date',
             'phrases' => [
                 Rule::requiredIf(fn () => in_array($this->input('execution_mode'), ['scheduled', 'playlist', 'auto_dj'], true)),
                 'array',

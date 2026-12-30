@@ -24,10 +24,24 @@
     let phraseIndex;
 
     function buildScheduleRanges(schedules = []) {
-        const starts = schedules
+        const weekly = schedules
+            .filter((item) => item.recurrence_type === "weekly")
+            .map((item) => ({
+                recurrence_type: "weekly",
+                start_uuid: item.uuid ?? null,
+                start_at: null,
+                finish_uuid: null,
+                finish_at: null,
+                day_of_week: item.day_of_week ?? 0,
+                start_time: item.start_time ?? null,
+                end_time: item.end_time ?? null,
+            }));
+
+        const dateSchedules = schedules.filter((item) => (item.recurrence_type ?? "date") === "date");
+        const starts = dateSchedules
             .filter((item) => (item.action ?? "start_program") === "start_program")
             .sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
-        const finishes = schedules
+        const finishes = dateSchedules
             .filter((item) => item.action === "finish_program")
             .sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
 
@@ -45,42 +59,70 @@
                 usedFinishIndexes.add(finishIndex);
                 const finish = finishes[finishIndex];
                 return {
+                    recurrence_type: "date",
                     start_uuid: start.uuid ?? null,
                     start_at: start.scheduled_at ?? null,
                     finish_uuid: finish.uuid ?? null,
                     finish_at: finish.scheduled_at ?? null,
+                    day_of_week: 0,
+                    start_time: null,
+                    end_time: null,
                 };
             }
 
             return {
+                recurrence_type: "date",
                 start_uuid: start.uuid ?? null,
                 start_at: start.scheduled_at ?? null,
                 finish_uuid: null,
                 finish_at: null,
+                day_of_week: 0,
+                start_time: null,
+                end_time: null,
             };
         });
 
         finishes.forEach((finish, idx) => {
             if (!usedFinishIndexes.has(idx)) {
                 ranges.push({
+                    recurrence_type: "date",
                     start_uuid: null,
                     start_at: null,
                     finish_uuid: finish.uuid ?? null,
                     finish_at: finish.scheduled_at ?? null,
+                    day_of_week: 0,
+                    start_time: null,
+                    end_time: null,
                 });
             }
         });
 
-        return ranges;
+        return [...ranges, ...weekly];
     }
 
     function flattenScheduleRanges(ranges = []) {
         const result = [];
         for (const range of ranges) {
+            if (range.recurrence_type === "weekly") {
+                if (range.start_time !== null && range.start_time !== "") {
+                    result.push({
+                        uuid: range.start_uuid ?? null,
+                        action: "start_program",
+                        recurrence_type: "weekly",
+                        day_of_week: Number(range.day_of_week ?? 0),
+                        start_time: range.start_time,
+                        end_time: range.end_time || null,
+                        scheduled_at: null,
+                    });
+                }
+                continue;
+            }
+
             if (range.start_at) {
                 result.push({
                     uuid: range.start_uuid ?? null,
                     action: "start_program",
+                    recurrence_type: "date",
                     scheduled_at: range.start_at,
                 });
             }
@@ -88,6 +130,7 @@
                 result.push({
                     uuid: range.finish_uuid ?? null,
                     action: "finish_program",
+                    recurrence_type: "date",
                     scheduled_at: range.finish_at,
                 });
             }
@@ -170,7 +213,16 @@
     function addSchedule() {
         scheduleRanges = [
             ...scheduleRanges,
-            { start_uuid: null, start_at: null, finish_uuid: null, finish_at: null },
+            {
+                recurrence_type: "date",
+                start_uuid: null,
+                start_at: null,
+                finish_uuid: null,
+                finish_at: null,
+                day_of_week: 0,
+                start_time: null,
+                end_time: null,
+            },
         ];
     }
 
@@ -432,28 +484,81 @@
         {#if scheduleRanges}
             {#each scheduleRanges as schedule, index}
                 <div class="mb-4 border border-gray-400 p-4 rounded-md">
-                    <FormField for={`schedule-start-${index}`} label="Início" spacing="sm" error={getScheduleRangeError($form.errors, scheduleRanges, index, "start")}>
-                        <TextInput
+                    <FormField for={`schedule-type-${index}`} label="Tipo" spacing="sm">
+                        <SelectInput
                             variant="offcanvas"
-                            id={`schedule-start-${index}`}
-                            type="datetime-local"
-                            name={`schedules[${index}][start_at]`}
-                            bind:value={schedule.start_at}
-                            error={getScheduleRangeError($form.errors, scheduleRanges, index, "start")}
-                            required
-                        />
+                            id={`schedule-type-${index}`}
+                            name={`schedules[${index}][recurrence_type]`}
+                            bind:value={schedule.recurrence_type}
+                        >
+                            <option value="date">
+                                Por data
+                            </option>
+                            <option value="weekly">
+                                Por dia da semana
+                            </option>
+                        </SelectInput>
                     </FormField>
-                    <FormField for={`schedule-finish-${index}`} label="Encerramento (opcional)" spacing="sm" error={getScheduleRangeError($form.errors, scheduleRanges, index, "finish")}>
-                        <TextInput
-                            variant="offcanvas"
-                            id={`schedule-finish-${index}`}
-                            type="datetime-local"
-                            name={`schedules[${index}][finish_at]`}
-                            bind:value={schedule.finish_at}
-                            error={getScheduleRangeError($form.errors, scheduleRanges, index, "finish")}
-                            min={schedule.start_at || undefined}
-                        />
-                    </FormField>
+                    {#if schedule.recurrence_type === "weekly"}
+                        <FormField for={`schedule-day-${index}`} label="Dia da semana" spacing="sm">
+                            <SelectInput
+                                variant="offcanvas"
+                                id={`schedule-day-${index}`}
+                                name={`schedules[${index}][day_of_week]`}
+                                bind:value={schedule.day_of_week}
+                            >
+                                <option value={0}>Domingo</option>
+                                <option value={1}>Segunda</option>
+                                <option value={2}>Terça</option>
+                                <option value={3}>Quarta</option>
+                                <option value={4}>Quinta</option>
+                                <option value={5}>Sexta</option>
+                                <option value={6}>Sábado</option>
+                            </SelectInput>
+                        </FormField>
+                        <FormField for={`schedule-start-time-${index}`} label="Das" spacing="sm">
+                            <TextInput
+                                variant="offcanvas"
+                                id={`schedule-start-time-${index}`}
+                                type="time"
+                                name={`schedules[${index}][start_time]`}
+                                bind:value={schedule.start_time}
+                                required
+                            />
+                        </FormField>
+                        <FormField for={`schedule-end-time-${index}`} label="Até (opcional)" spacing="sm">
+                            <TextInput
+                                variant="offcanvas"
+                                id={`schedule-end-time-${index}`}
+                                type="time"
+                                name={`schedules[${index}][end_time]`}
+                                bind:value={schedule.end_time}
+                            />
+                        </FormField>
+                    {:else}
+                        <FormField for={`schedule-start-${index}`} label="Início" spacing="sm" error={getScheduleRangeError($form.errors, scheduleRanges, index, "start")}>
+                            <TextInput
+                                variant="offcanvas"
+                                id={`schedule-start-${index}`}
+                                type="datetime-local"
+                                name={`schedules[${index}][start_at]`}
+                                bind:value={schedule.start_at}
+                                error={getScheduleRangeError($form.errors, scheduleRanges, index, "start")}
+                                required
+                            />
+                        </FormField>
+                        <FormField for={`schedule-finish-${index}`} label="Encerramento (opcional)" spacing="sm" error={getScheduleRangeError($form.errors, scheduleRanges, index, "finish")}>
+                            <TextInput
+                                variant="offcanvas"
+                                id={`schedule-finish-${index}`}
+                                type="datetime-local"
+                                name={`schedules[${index}][finish_at]`}
+                                bind:value={schedule.finish_at}
+                                error={getScheduleRangeError($form.errors, scheduleRanges, index, "finish")}
+                                min={schedule.start_at || undefined}
+                            />
+                        </FormField>
+                    {/if}
                     <button
                         type="button"
                         class="cursor-pointer mt-4 flex items-center gap-[0.2rem] text-blue-ocean text-md font-noto-sans"

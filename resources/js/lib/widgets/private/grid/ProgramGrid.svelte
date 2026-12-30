@@ -16,6 +16,77 @@
     $: offcanvasTitle = programSelected?.name ?? "Cadastrar Programa";
     $: selectedPrograms = programs?.data?.[selectedExecutionMode] ?? [];
 
+    function formatShortDate(value) {
+        if (!value) return "";
+        const [datePart] = String(value).split("T");
+        const [year, month, day] = datePart.split("-");
+        if (!year || !month || !day) return datePart;
+        return `${day}/${month}/${year}`;
+    }
+
+    function formatShortTime(value) {
+        if (!value) return "";
+        const timePart = String(value).includes("T") ? String(value).split("T")[1] : String(value);
+        const [hour, minute] = timePart.split(":");
+        if (!hour || !minute) return timePart;
+        return `${hour}h${minute}`;
+    }
+
+    function formatProgramSchedules(schedules = []) {
+        const weekly = schedules
+            .filter((item) => item.recurrence_type === "weekly")
+            .map((item) => ({
+                label: resolveDay(item.day_of_week),
+                time: item.end_time
+                    ? `${formatShortTime(item.start_time)} - ${formatShortTime(item.end_time)}`
+                    : formatShortTime(item.start_time),
+            }));
+
+        const dateSchedules = schedules.filter((item) => (item.recurrence_type ?? "date") === "date");
+        const starts = dateSchedules
+            .filter((item) => (item.action ?? "start_program") === "start_program")
+            .sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
+        const finishes = dateSchedules
+            .filter((item) => item.action === "finish_program")
+            .sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
+
+        const usedFinishIndexes = new Set();
+        const rows = starts.map((start) => {
+            const finishIndex = finishes.findIndex(
+                (finish, idx) =>
+                    !usedFinishIndexes.has(idx) &&
+                    (!start.scheduled_at ||
+                        !finish.scheduled_at ||
+                        finish.scheduled_at >= start.scheduled_at)
+            );
+
+            if (finishIndex !== -1) {
+                usedFinishIndexes.add(finishIndex);
+                const finish = finishes[finishIndex];
+                return {
+                    label: formatShortDate(start.scheduled_at),
+                    time: `${formatShortTime(start.scheduled_at)} - ${formatShortTime(finish.scheduled_at)}`,
+                };
+            }
+
+            return {
+                label: formatShortDate(start.scheduled_at),
+                time: formatShortTime(start.scheduled_at),
+            };
+        });
+
+        finishes.forEach((finish, idx) => {
+            if (!usedFinishIndexes.has(idx)) {
+                rows.push({
+                    label: formatShortDate(finish.scheduled_at),
+                    time: formatShortTime(finish.scheduled_at),
+                });
+            }
+        });
+
+        return [...rows, ...weekly];
+    }
+
     let actions = [
         {
             title: "Cadastrar",
@@ -114,12 +185,14 @@
                                     {displayHost?.nickname ?? "Livre"}
                                 </span>
                             </div>
-                            <div class={["z-10 absolute bottom-2 right-22 px-2 rounded-xl float-end text-center text-[0.6rem] text-suspense-aurora font-noto-sans font-extrabold italic uppercase",
-                                {'bg-neutral-gray': displayHost?.is_virtual ?? true},
-                                {'bg-green-mint': displayHost && !displayHost.is_virtual}
-                            ]}>
-                                {displayHost?.is_virtual ? "Robô" : displayHost ? 'Humano' : 'Aberto'}
-                            </div>
+                            {#if item.execution_mode === "live"}
+                                <div class={["z-10 absolute bottom-2 right-22 px-2 rounded-xl float-end text-center text-[0.6rem] text-suspense-aurora font-noto-sans font-extrabold italic uppercase",
+                                    {'bg-neutral-gray': displayHost?.is_virtual ?? true},
+                                    {'bg-green-mint': displayHost && !displayHost.is_virtual}
+                                ]}>
+                                    {displayHost?.is_virtual ? "Robô" : displayHost ? 'Humano' : 'Aberto'}
+                                </div>
+                            {/if}
                             <div class="flex gap-1 absolute bottom-3 right-4 z-10">
                                 {#if can.deactivate}
                                     <IconButton
@@ -160,13 +233,13 @@
                                 </dl>
                             {/each}
                         {:else}
-                            {#each item.schedules as schedule}
+                            {#each formatProgramSchedules(item.schedules) as schedule}
                                 <dl class="w-full rounded-md py-2 px-4 bg-suspense-aurora flex justify-between mb-2">
                                     <dt class="block text-blue-marinho text-sm font-noto-sans italic uppercase font-extrabold">
-                                        {schedule.action === "finish_program" ? "Encerramento:" : "Início:"}
+                                        {schedule.label}
                                     </dt>
                                     <dd class="block text-blue-marinho text-sm font-noto-sans italic uppercase font-extrabold">
-                                        {resolveDateTime(schedule.scheduled_at)}
+                                        {schedule.time}
                                     </dd>
                                 </dl>
                             {/each}
