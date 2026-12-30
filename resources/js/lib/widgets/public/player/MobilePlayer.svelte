@@ -166,53 +166,55 @@
                 </span>
             </div>
 
-            <!-- Main row: Avatar + DJ Name -->
-            <div class="flex items-center gap-3">
-                <div class="size-16 shrink-0 overflow-hidden rounded-full border-2 border-suspense-aurora/20 bg-blue-ocean shadow-md sm:size-18">
-                    <img
-                        src={resolvePlaceholderImage(playerData.host.avatar, "avatar", playerData.host.gender)}
-                        alt={playerData.host.nickname || "Locutor atual"}
-                        class="h-full w-full scale-[2] origin-top object-cover object-top"
-                        width="72"
-                        height="72"
-                    />
+            <!-- Main row: Avatar + Program/DJ (+ Track on tablet) -->
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                    <div class="size-16 shrink-0 overflow-hidden rounded-full border-2 border-suspense-aurora/20 bg-blue-ocean shadow-md sm:size-18">
+                        <img
+                            src={resolvePlaceholderImage(playerData.host.avatar, "avatar", playerData.host.gender)}
+                            alt={playerData.host.nickname || "Locutor atual"}
+                            class="h-full w-full scale-[1.6] origin-top object-cover object-top"
+                            width="72"
+                            height="72"
+                        />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate font-noto-sans text-lg font-extrabold uppercase leading-tight text-suspense-aurora sm:text-xl">
+                            {playerData.program.name || "Rede Akiba"}
+                        </p>
+                        <p class="mt-1 truncate font-noto-sans text-sm font-extrabold leading-tight text-orange-amber">
+                            {playerData.host.nickname}
+                        </p>
+                    </div>
                 </div>
-                <div class="min-w-0 flex-1">
-                    <p class="truncate font-noto-sans text-lg font-extrabold uppercase leading-tight text-suspense-aurora sm:text-xl">
-                        {playerData.program.name || "Rede Akiba"}
-                    </p>
-                    <p class="mt-1 truncate font-noto-sans text-sm font-extrabold leading-tight text-orange-amber">
-                        {playerData.host.nickname}
-                    </p>
-                </div>
-            </div>
 
-            <hr class="border-0 border-t border-suspense-aurora/12" />
+                <hr class="border-0 border-t border-suspense-aurora/12 md:hidden" />
 
-            <!-- Current Track -->
-            <div class="flex items-center gap-3 pt-0.5">
-                <button
-                    type="button"
-                    class="size-14 shrink-0 cursor-zoom-in overflow-hidden rounded-xl border border-suspense-aurora/15 bg-blue-ocean focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric sm:size-16"
-                    aria-label="Ver capa da música em tela cheia"
-                    on:click={openCoverLightbox}
-                >
-                    <img
-                        src={resolveSongCoverThumbnail(playerData.currentSong.cover)}
-                        alt={playerData.currentSong.music ? `Capa da música ${playerData.currentSong.music}` : "Capa da música atual"}
-                        class="h-full w-full object-cover"
-                        width="64"
-                        height="64"
-                    />
-                </button>
-                <div class="min-w-0 flex-1">
-                    <p class="mb-0.5 font-noto-sans text-[10px] font-extrabold uppercase tracking-wider text-orange-amber">
-                        Tocando agora
-                    </p>
-                    <SongTitleTooltip
-                        music={playerData.currentSong.music}
-                        titleClass="line-clamp-2 font-song-title text-sm font-bold uppercase italic leading-snug text-suspense-aurora/85"
-                    />
+                <!-- Current Track -->
+                <div class="flex min-w-0 flex-1 items-center gap-3 pt-0.5 md:border-l md:border-suspense-aurora/12 md:pl-6 md:pt-0">
+                    <button
+                        type="button"
+                        class="size-14 shrink-0 cursor-zoom-in overflow-hidden rounded-xl border border-suspense-aurora/15 bg-blue-ocean focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-citric sm:size-16"
+                        aria-label="Ver capa da música em tela cheia"
+                        on:click={openCoverLightbox}
+                    >
+                        <img
+                            src={resolveSongCoverThumbnail(playerData.currentSong.cover)}
+                            alt={playerData.currentSong.music ? `Capa da música ${playerData.currentSong.music}` : "Capa da música atual"}
+                            class="h-full w-full object-cover"
+                            width="64"
+                            height="64"
+                        />
+                    </button>
+                    <div class="min-w-0 flex-1">
+                        <p class="mb-0.5 font-noto-sans text-[10px] font-extrabold uppercase tracking-wider text-orange-amber">
+                            Tocando agora
+                        </p>
+                        <SongTitleTooltip
+                            music={playerData.currentSong.music}
+                            titleClass="line-clamp-2 font-song-title text-sm font-bold uppercase italic leading-snug text-suspense-aurora/85"
+                        />
+                    </div>
                 </div>
             </div>
 

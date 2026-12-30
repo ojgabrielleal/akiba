@@ -819,7 +819,7 @@
         style:--push-bottom={`calc(${playerBarVisible ? "5.5rem" : "1rem"} + env(safe-area-inset-bottom))`}
         style:--cookie-offset={`${cookieConsentVisible ? cookieConsentHeight + 12 : 0}px`}
         class={[
-            "push-prompt fixed bottom-[calc(var(--push-bottom)+var(--cookie-offset))] 2xl:bottom-[var(--push-bottom)] left-4 right-4 z-[130] rounded-2xl border border-suspense-aurora/10 bg-blue-night/95 p-4 font-noto-sans text-suspense-aurora shadow-2xl shadow-blue-night/30 backdrop-blur-md [[data-public-theme=light]_&]:bg-white/95 [[data-public-theme=light]_&]:!text-[#000014] sm:right-auto sm:w-96 transition-[bottom] duration-300 ease-out motion-reduce:transition-none",
+            "push-prompt fixed bottom-[calc(6rem+env(safe-area-inset-bottom)+var(--cookie-offset))] lg:bottom-[calc(var(--push-bottom)+var(--cookie-offset))] 2xl:bottom-[var(--push-bottom)] left-4 right-4 z-[185] rounded-2xl border border-suspense-aurora/10 bg-blue-night/95 p-4 font-noto-sans text-suspense-aurora shadow-2xl shadow-blue-night/30 backdrop-blur-md [[data-public-theme=light]_&]:bg-white/95 [[data-public-theme=light]_&]:!text-[#000014] sm:right-auto sm:w-96 transition-[bottom] duration-300 ease-out motion-reduce:transition-none",
         ]}
     >
         <button
