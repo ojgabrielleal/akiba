@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\ProgramSchedule;
 use App\Models\User;
 use App\Processing\ImageProcess;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,8 +90,8 @@ class ProgramService
         foreach ($schedules as $schedule) {
             $program->schedules()->create([
                 'user_id' => $user->id,
-                'action' => 'start_program',
-                'scheduled_at' => $schedule['scheduled_at'],
+                'action' => $schedule['action'] ?? 'start_program',
+                'scheduled_at' => Carbon::parse($schedule['scheduled_at'])->format('Y-m-d H:i:s'),
             ]);
         }
     }
@@ -102,12 +103,18 @@ class ProgramService
             ->update(['is_default_auto_dj' => false]);
     }
 
-    private function storeEnsureSchedulesCanBeScheduled($schedules): void
+    private function normalizeScheduledTimes($schedules)
     {
-        $scheduledTimes = $schedules
+        return $schedules
             ->pluck('scheduled_at')
             ->filter()
+            ->map(fn ($value) => Carbon::parse($value)->format('Y-m-d H:i:s'))
             ->values();
+    }
+
+    private function storeEnsureSchedulesCanBeScheduled($schedules): void
+    {
+        $scheduledTimes = $this->normalizeScheduledTimes($schedules);
 
         if ($scheduledTimes->duplicates()->isNotEmpty()) {
             throw new DomainException('Existe agendamento duplicados, verifique os horários informados.');
@@ -118,7 +125,7 @@ class ProgramService
         }
 
         $hasConflict = ProgramSchedule::pendingExecution()
-            ->where('action', 'start_program')
+            ->whereIn('action', ['start_program', 'finish_program'])
             ->whereIn('scheduled_at', $scheduledTimes->all())
             ->exists();
 
@@ -165,7 +172,7 @@ class ProgramService
     private function updateClearUnavailableExecutionData(Program $program): void
     {
         if ($program->execution_mode === 'live') {
-            $program->schedules()->where('action', 'start_program')->delete();
+            $program->schedules()->whereIn('action', ['start_program', 'finish_program'])->delete();
 
             return;
         }
@@ -210,19 +217,23 @@ class ProgramService
         $this->updateEnsureSchedulesCanBeScheduled($schedules, $uuids);
 
         $program->schedules()
-            ->where('action', 'start_program')
+            ->whereIn('action', ['start_program', 'finish_program'])
             ->whereNotIn('uuid', $uuids)
             ->delete();
 
         foreach ($schedules as $schedule) {
-            $program->schedules()->updateOrCreate(
-                ['uuid' => $schedule['uuid'] ?? null],
-                [
-                    'user_id' => $user->id,
-                    'action' => 'start_program',
-                    'scheduled_at' => $schedule['scheduled_at'],
-                ]
-            );
+            $payload = [
+                'user_id' => $user->id,
+                'action' => $schedule['action'] ?? 'start_program',
+                'scheduled_at' => Carbon::parse($schedule['scheduled_at'])->format('Y-m-d H:i:s'),
+            ];
+
+            if (! empty($schedule['uuid'])) {
+                $program->schedules()->where('uuid', $schedule['uuid'])->update($payload);
+                continue;
+            }
+
+            $program->schedules()->create($payload);
         }
     }
 
@@ -235,10 +246,7 @@ class ProgramService
 
     private function updateEnsureSchedulesCanBeScheduled($schedules, array $ignoredUuids = []): void
     {
-        $scheduledTimes = $schedules
-            ->pluck('scheduled_at')
-            ->filter()
-            ->values();
+        $scheduledTimes = $this->normalizeScheduledTimes($schedules);
 
         if ($scheduledTimes->duplicates()->isNotEmpty()) {
             throw new DomainException('Este horário foi informado mais de uma vez.');
@@ -249,7 +257,7 @@ class ProgramService
         }
 
         $hasConflict = ProgramSchedule::pendingExecution()
-            ->where('action', 'start_program')
+            ->whereIn('action', ['start_program', 'finish_program'])
             ->whereIn('scheduled_at', $scheduledTimes->all())
             ->when($ignoredUuids, fn ($query) => $query->whereNotIn('uuid', $ignoredUuids))
             ->exists();

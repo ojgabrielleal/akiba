@@ -52,6 +52,7 @@ class UpdateProgramRequest extends LoggedWebRequest
                 'min:1',
             ],
             'schedules.*.uuid' => 'nullable|string',
+            'schedules.*.action' => 'nullable|in:start_program,finish_program',
             'schedules.*.scheduled_at' => 'required_with:schedules|date',
             'phrases' => [
                 Rule::requiredIf(fn () => in_array($this->input('execution_mode'), ['scheduled', 'playlist', 'auto_dj'], true)),

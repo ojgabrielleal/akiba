@@ -63,7 +63,7 @@
     function addAirtime() {
         $form.airtimes = [
             ...$form.airtimes,
-            { uuid: null, scheduled_at: null },
+            { uuid: null, day: null, hour: null },
         ];
     }
 
@@ -74,7 +74,7 @@
     function addSchedule() {
         $form.schedules = [
             ...$form.schedules,
-            { uuid: null, name: null, price: null, benefits: [] },
+            { uuid: null, action: "start_program", scheduled_at: null },
         ];
     }
 
@@ -336,6 +336,23 @@
         {#if $form.schedules}
             {#each $form.schedules as schedule, index}
                 <div class="mb-4 border border-gray-400 p-4 rounded-md">
+                    <FormField for={`schedule-action-${index}`} label="Ação" spacing="sm" error={$form.errors[`schedules.${index}.action`]}>
+                        <SelectInput
+                            variant="offcanvas"
+                            id={`schedule-action-${index}`}
+                            name={`schedules[${index}][action]`}
+                            bind:value={schedule.action}
+                            error={$form.errors[`schedules.${index}.action`]}
+                            required
+                        >
+                            <option value="start_program">
+                                Iniciar
+                            </option>
+                            <option value="finish_program">
+                                Encerrar
+                            </option>
+                        </SelectInput>
+                    </FormField>
                     <FormField for={`scheduled-at-${index}`} label="Agendado para" spacing="sm" error={$form.errors[`schedules.${index}.scheduled_at`]}>
                         <TextInput
                             variant="offcanvas"
