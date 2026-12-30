@@ -28,10 +28,10 @@
 
 <Meta meta={{ title: event.title, canonical: event.canonical_url, ogImage: event.social_image_url, ogType: "article" }} />
 <Layout {flash} {oauth} {onair} {stream} {pageUrl} publicThemeEnabled>
-    <section class="public-read-content-background bg-blue-marinho pt-5 pb-2">
+    <section class="public-read-content-background bg-blue-marinho pt-3 pb-2 md:pt-5">
         <div class="public-read-content-background bg-blue-marinho">
             <div class={[
-                "container-page grid gap-8 py-8",
+                "container-page grid gap-8 pt-8 pb-8 md:py-8",
                 "lg:grid-cols-[minmax(0,1fr)_15rem]",
             ]}>
                 <article class="min-w-0">

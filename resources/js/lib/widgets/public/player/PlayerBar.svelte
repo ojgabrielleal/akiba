@@ -114,7 +114,7 @@
     }
 </script>
 
-{#if canRender && visible}
+{#if canRender}
     <CustomModal bind:this={modalRef}>
         <div slot="content" let:close>
             {#if air?.allows_song_requests}
@@ -151,7 +151,10 @@
     />
 
     <aside
-        class="public-player-bar fixed inset-x-0 bottom-0 z-[180] border-t border-blue-skywave/20 bg-blue-night/95 backdrop-blur-md"
+        class={[
+            "public-player-bar fixed inset-x-0 bottom-0 z-[180] border-t border-blue-skywave/20 bg-blue-night/95 backdrop-blur-md",
+            !visible && "lg:hidden",
+        ]}
         transition:fly={{ y: 88, duration: 240 }}
     >
         {#if $player.playing && !$player.loading}
@@ -191,7 +194,7 @@
                     titleClass="block truncate font-song-title text-sm font-black text-suspense-aurora sm:text-base"
                 />
                 <p class="truncate text-[0.7rem] font-bold text-suspense-aurora/50">
-                    {program.name} {host.nickname ? `· ${host.nickname}` : ""}
+                    {program.name}
                 </p>
             </div>
 

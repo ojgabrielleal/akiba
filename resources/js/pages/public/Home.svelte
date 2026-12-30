@@ -131,7 +131,7 @@
             <div class="hidden w-full lg:block">
                 <MainPlayer {onair} {stream} {oauth} />
             </div>
-            <div class="w-full pb-4 lg:hidden">
+            <div class="w-full pb-3 lg:hidden">
                 <MobilePlayer {onair} {stream} {oauth} />
             </div>
         </div>
