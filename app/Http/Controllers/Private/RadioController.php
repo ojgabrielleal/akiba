@@ -46,7 +46,9 @@ class RadioController extends Controller
     {
         return $this->whenCanViewAny(User::class,
             fn () => UserResource::collection(
-                $this->userFilter->filter()
+                $this->userFilter->filter([
+                    'active' => true,
+                ])
             ),
         );
     }
