@@ -22,7 +22,7 @@ Schedule::command('queue:work --queue=default --stop-when-empty --tries=4 --time
     ->runInBackground();
 
 Schedule::command('audience:collect')
-    ->everyTenMinutes()
+    ->everyFiveMinutes()
     ->withoutOverlapping();
 
 Schedule::command('audience:prune')
