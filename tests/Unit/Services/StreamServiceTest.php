@@ -39,6 +39,18 @@ class StreamServiceTest extends TestCase
                 'Teste \xE7\xZZ exemplo',
                 'Teste \xE7\xZZ exemplo',
             ],
+            'truncated trailing escaped utf8 text' => [
+                '富士美高校サッカー部(青山くん:置鮎 龍太郎/\xE8\xB2\xA1\xE5\x89\x8',
+                '富士美高校サッカー部(青山くん:置鮎 龍太郎/財',
+            ],
+            'truncated trailing single escape fragment' => [
+                '富士美高校サッカー部(青山くん:置鮎 龍太郎/\xE8\xB2\xA1\xE5',
+                '富士美高校サッカー部(青山くん:置鮎 龍太郎/財',
+            ],
+            'lowercase escaped utf8 text' => [
+                'MARGINAL#4\xe3\x80\x90\xe6\x96\xb0\xe6\x9b\xb2\xe3\x80\x91',
+                'MARGINAL#4【新曲】',
+            ],
         ];
     }
 

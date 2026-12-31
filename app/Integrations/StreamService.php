@@ -111,13 +111,43 @@ class StreamService
     {
         $value = $this->stringifyRadioMetadata($value);
 
-        if ($value === null || !preg_match('/\\\\x[0-9A-Fa-f]{2}/', $value)) {
+        if ($value === null || !preg_match('/\\\\x[0-9A-Fa-f]{0,2}/i', $value)) {
             return $value;
         }
 
-        return preg_replace_callback('/(?:\\\\x[0-9A-Fa-f]{2})+/', function (array $matches): string {
+        $normalized = preg_replace_callback('/(?:\\\\x[0-9A-Fa-f]{2})+(?=\\\\x[0-9A-Fa-f]?$|$)/i', function (array $matches): string {
             $escapedBytes = $matches[0];
-            $hex = str_replace('\x', '', $escapedBytes);
+            $hex = str_ireplace('\x', '', $escapedBytes);
+            $bytes = hex2bin($hex);
+
+            if ($bytes === false) {
+                return $escapedBytes;
+            }
+
+            if (preg_match('//u', $bytes) === 1) {
+                return $bytes;
+            }
+
+            $validPrefix = '';
+            $length = strlen($bytes);
+            $index = 0;
+
+            while ($index < $length) {
+                if (preg_match('/\G(?:[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF4][\x80-\xBF]{3})/', $bytes, $charMatch, 0, $index) === 1) {
+                    $validPrefix .= $charMatch[0];
+                    $index += strlen($charMatch[0]);
+                    continue;
+                }
+
+                break;
+            }
+
+            return $validPrefix !== '' ? $validPrefix : $escapedBytes;
+        }, $value) ?? $value;
+
+        $normalized = preg_replace_callback('/(?:\\\\x[0-9A-Fa-f]{2})+/i', function (array $matches): string {
+            $escapedBytes = $matches[0];
+            $hex = str_ireplace('\x', '', $escapedBytes);
             $bytes = hex2bin($hex);
 
             if ($bytes === false || preg_match('//u', $bytes) !== 1) {
@@ -125,7 +155,9 @@ class StreamService
             }
 
             return $bytes;
-        }, $value) ?? $value;
+        }, $normalized) ?? $normalized;
+
+        return preg_replace('/\\\\x[0-9A-Fa-f]?$/i', '', $normalized) ?? $normalized;
     }
 
     private function stringifyRadioMetadata(mixed $value): ?string
