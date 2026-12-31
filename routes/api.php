@@ -12,7 +12,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 */
 
-Route::prefix('anime-themes')->group(function () {
+Route::prefix('anime-themes')->middleware('throttle:api-external')->group(function () {
     Route::controller(AnimeThemesController::class)->group(function () {
         Route::get('search', 'search');
         Route::get('anime/search', 'searchAnime');
@@ -22,6 +22,6 @@ Route::prefix('anime-themes')->group(function () {
 Route::prefix('stream')->group(function () {
     Route::controller(StreamController::class)->group(function () {
         Route::redirect('', config('services.stream.url'));
-        Route::get('metadata', 'showMetadata');
+        Route::get('metadata', 'showMetadata')->middleware('throttle:api-stream');
     });
 });

@@ -45,11 +45,11 @@ Route::post('/oauth/logout', OAuthAccountLogoutController::class)
     ->name('oauth.logout');
 
 Route::post('/push-notification', [PushNotificationController::class, 'storePushNotification'])
-    ->middleware('oauth.resolve')
+    ->middleware(['oauth.resolve', 'throttle:presence'])
     ->name('push-notification.store');
 
 Route::post('/presence', [PresenceController::class, 'store'])
-    ->middleware('oauth.resolve')
+    ->middleware(['oauth.resolve', 'throttle:presence'])
     ->name('presence.store');
 
 Route::prefix('chat')->middleware('oauth.resolve')->group(function () {
@@ -100,12 +100,12 @@ Route::get('/materia/{post:uuid}', [InstagramController::class, 'redirect'])
     ->name('stories.post.redirect');
 
 Route::post('/easter-eggs/{easterEgg}/unlock', [EasterEggController::class, 'unlock'])
-    ->middleware('oauth.resolve')
+    ->middleware(['oauth.resolve', 'throttle:easter-eggs'])
     ->name('easter-eggs.unlock');
 
 Route::middleware(['oauth.resolve', 'inertia'])->group(function () {
     Route::post('/song-request', [PlayerController::class, 'storeSongRequest'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:song-request'])
         ->name('player.song-request.store');
 });
 
@@ -126,6 +126,7 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
         ->name('stories');
 
     Route::post('/form-submissions', [ContactController::class, 'storeFormSubmission'])
+        ->middleware('throttle:forms')
         ->name('form-submissions.store');
 
     Route::get('/news', [EditorialController::class, 'news'])
@@ -141,7 +142,7 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
         ->name('radio');
 
     Route::patch('/radio/listener-month/{listenerMonth:uuid}/top-anime', [RadioController::class, 'updateListenerMonthTopAnime'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:profile-update'])
         ->name('radio.listener-month.top-anime.update');
 
     Route::get('/midias', [MediaController::class, 'render'])
@@ -154,19 +155,19 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
         ->name('podcast.read');
 
     Route::post('/podcast/{podcast:slug}/listen', [PodcastController::class, 'markAsListened'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:interactions'])
         ->name('podcast.listen.store');
 
     Route::post('/podcast/{podcast:slug}/comment', [PodcastController::class, 'storeComment'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:comments'])
         ->name('podcast.comment.store');
 
     Route::patch('/podcast/{podcast:slug}/comment/{comment}', [PodcastController::class, 'updateComment'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:comment-actions'])
         ->name('podcast.comment.update');
 
     Route::delete('/podcast/{podcast:slug}/comment/{comment}', [PodcastController::class, 'deleteComment'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:comment-actions'])
         ->name('podcast.comment.delete');
 
     Route::patch('/podcast/{podcast:slug}/comment/{comment}/approve', [PodcastController::class, 'approveComment'])
@@ -192,22 +193,23 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
         ->name('post.read');
 
     Route::post('/materia/{post:slug}/reaction', [ReadController::class, 'storeReaction'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:interactions'])
         ->name('post.reaction.store');
 
     Route::post('/materia/{post:slug}/like', [ReadController::class, 'toggleLike'])
+        ->middleware('throttle:interactions')
         ->name('post.like.toggle');
 
     Route::post('/materia/{post:slug}/comment', [ReadController::class, 'storeComment'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:comments'])
         ->name('post.comment.store');
 
     Route::patch('/materia/{post:slug}/comment/{comment}', [ReadController::class, 'updateComment'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:comment-actions'])
         ->name('post.comment.update');
 
     Route::delete('/materia/{post:slug}/comment/{comment}', [ReadController::class, 'deleteComment'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:comment-actions'])
         ->name('post.comment.delete');
 
     Route::patch('/materia/{post:slug}/comment/{comment}/approve', [ReadController::class, 'approveComment'])
@@ -227,10 +229,11 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
         ->name('post.comment.destroy');
 
     Route::post('/poll/option/{option:uuid}/vote', [MediaController::class, 'votePollOption'])
+        ->middleware('throttle:interactions')
         ->name('poll.option.vote');
 
     Route::post('/midias/enigma/{enigmagame:uuid}/interaction', [MediaController::class, 'storeEnigmaGameInteraction'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:interactions'])
         ->name('enigmagame.interaction.store');
 
     Route::get('/review/{slug}', [ReadController::class, 'render'])
@@ -245,12 +248,13 @@ Route::middleware(['oauth.resolve', 'inertia', 'page-view'])->group(function () 
 
 Route::middleware(['oauth.resolve', 'inertia'])->group(function () {
     Route::patch('profile', [HomeController::class, 'updateOAuthAccountProfile'])
-        ->middleware('oauth')
+        ->middleware(['oauth', 'throttle:profile-update'])
         ->name('oauth.profile.update');
 });
 
 Route::middleware(['oauth.resolve', 'inertia'])->group(function () {
     Route::patch('member-profile', [HomeController::class, 'updateMemberProfile'])
+        ->middleware('throttle:profile-update')
         ->name('member.profile.update');
 
     Route::post('member-logout', [HomeController::class, 'logoutMemberProfile'])
