@@ -1,6 +1,18 @@
 import { get, writable } from "svelte/store";
 
-const DEFAULT_VOLUME = 0.1;
+const DESKTOP_DEFAULT_VOLUME = 0.1;
+const MOBILE_DEFAULT_VOLUME = 1;
+
+const resolveDefaultVolume = () => {
+    if (typeof window === "undefined") return DESKTOP_DEFAULT_VOLUME;
+
+    const isCoarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches;
+    const isMobileUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+    return isCoarsePointer || isMobileUserAgent
+        ? MOBILE_DEFAULT_VOLUME
+        : DESKTOP_DEFAULT_VOLUME;
+};
 const MIN_PLAY_LOADING_MS = 500;
 const AUTOPLAY_RETRY_MS = 2500;
 const AUTOPLAY_PREF_KEY = "akiba:player:autoplay";
@@ -48,7 +60,7 @@ const clampVolume = (volume) => Math.min(1, Math.max(0, Number(volume)));
 const initialState = {
     playing: false,
     loading: false,
-    volume: DEFAULT_VOLUME,
+    volume: resolveDefaultVolume(),
     muted: false,
     error: null,
     waveLevels: DEFAULT_WAVE_LEVELS,
@@ -290,8 +302,9 @@ const getAudio = () => {
         audio.addEventListener("error", handleError);
         listenersAttached = true;
 
-        audio.volume = DEFAULT_VOLUME;
-        player.update((state) => ({ ...state, volume: DEFAULT_VOLUME }));
+        const defaultVolume = resolveDefaultVolume();
+        audio.volume = defaultVolume;
+        player.update((state) => ({ ...state, volume: defaultVolume }));
     }
 
     return audio;
@@ -356,7 +369,7 @@ export const playAudio = async ({ silent = false } = {}) => {
 
     if (!silent) {
         setAutoplayPreference(true);
-        setVolume(DEFAULT_VOLUME);
+        setVolume(resolveDefaultVolume());
         startPlayLoading();
     }
 
@@ -430,7 +443,7 @@ const retryAutoplay = async () => {
         return;
     }
 
-    setVolume(DEFAULT_VOLUME);
+    setVolume(resolveDefaultVolume());
     autoplayAttempting = true;
     await playAudio({ silent: true });
     autoplayAttempting = false;
